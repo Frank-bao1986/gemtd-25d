@@ -4,6 +4,7 @@ func _init():
 	call_deferred("go")
 func go():
 	root.transparent_bg=true
+	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
 	root.size=Vector2i(1440,1260)
 	var cam=Camera3D.new()
 	root.add_child(cam)
@@ -13,23 +14,25 @@ func go():
 	cam.look_at(Vector3.ZERO)
 	var light=DirectionalLight3D.new()
 	light.rotation_degrees=Vector3(-42,-27,0)
-	light.light_energy=1.32
+	light.light_energy=.91
 	root.add_child(light)
 	var fill=DirectionalLight3D.new()
 	fill.rotation_degrees=Vector3(-36,148,0)
-	fill.light_color=Color("91ceff")
-	fill.light_energy=1.42
+	fill.light_color=Color("8dc9f8")
+	fill.light_energy=.82
 	root.add_child(fill)
 	var env=Environment.new()
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("ddeaff")
-	env.ambient_light_energy=.63
+	env.ambient_light_color=Color("ffefeb")
+	env.ambient_light_energy=.59
 	cam.environment=env
+	var visuals=GemVisuals.new(root)
 	var paths=JSON.parse_string(FileAccess.get_file_as_string("res://data/model_manifest.json"))
 	var i=0
 	for section in ["gems","combos","enemies"]:
 		for k in paths[section]:
 			var n=load(paths[section][k]).instantiate()
+			visuals.paint_model(n)
 			root.add_child(n)
 			var box=AABB()
 			for m in n.get_children():

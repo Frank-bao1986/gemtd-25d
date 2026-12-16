@@ -36,14 +36,14 @@ var halo:GradientTexture2D
 var card_tip=""
 var toast_t=0.0
 var cache={}
-const GOLD=Color("ffd78c")
-const BRASS=Color("987441")
-const CYAN=Color("75f4e0")
-const TEXT=Color("edf4fa")
-const FAINT=Color("98aeca")
-const NAVY=Color("0d1929")
-const LINE=Color("31465b")
-const BG=Color("142438")
+const GOLD=Color("ffda91")
+const BRASS=Color("a17c49")
+const CYAN=Color("95e7cc")
+const TEXT=Color("f3efe4")
+const FAINT=Color("b6bcb6")
+const NAVY=Color("171b1c")
+const LINE=Color("51483a")
+const BG=Color("262c2b")
 const HOT=Color("ff846e")
 const GREEN=Color("79e8ac")
 const LILAC=Color("c6a4ff")
@@ -97,7 +97,7 @@ func box(x,y,w,h,c,b=Color.TRANSPARENT,r=7,n=1):
 		st.bg_color=c
 		st.border_color=b
 		st.set_border_width_all(n if b.a>0 else 0)
-		st.set_corner_radius_all(r)
+		st.set_corner_radius_all(mini(3,r))
 		cache[id]=st
 	paint.draw_style_box(cache[id],Rect2(x,y,w,h))
 func line(x,y,xx,yy,c,w=1):
@@ -134,18 +134,34 @@ func mark(x,y,s):
 	poly([Vector2(x,y-s*.554),Vector2(x-s*.51,y),Vector2(x+s*.28,y+.01*s)],Color("8bfffb"))
 	poly([Vector2(x,y-s*.554),Vector2(x+.28*s,y),Vector2(x+s*.51,y)],Color("ecffff"))
 	poly([Vector2(x,y+s*.555),Vector2(x+.29*s,y),Vector2(x+s*.52,y)],Color("006db2"))
+func wash(x,y,w,h,top,bottom):
+	paint.draw_polygon(PackedVector2Array([Vector2(x,y),Vector2(x+w,y),Vector2(x+w,y+h),Vector2(x,y+h)]),PackedColorArray([top,top,bottom,bottom]))
+func filigree(x,y,w):
+	for sign_x in [-1,1]:
+		var a=x+sign_x*w*.5
+		var b=x+sign_x*13
+		poly([Vector2(a,y),Vector2(b,y-2),Vector2(b,y+2)],BRASS)
+		rhomb(x+sign_x*10,y,3,BRASS)
+	rhomb(x,y,6,BRASS)
+	rhomb(x,y,3,GOLD)
 func btn(x,y,w,h,t,fn,style=0,size=18,tip=""):
 	var rect=Rect2(x,y,w,h)
 	var over=rect.has_point(pointer)
 	var active=fn.is_valid()
-	var bg=[Color("1b3047"),Color("edbd70"),Color("115350"),Color("452732")][style]
-	var edge=[Color("39566b"),Color("ffe3a1"),Color("60d7c4"),Color("c65c62")][style]
+	var bg=[Color("333a3a"),Color("deb36a"),Color("24534b"),Color("452732")][style]
+	var edge=[Color("827052"),Color("ffe3a1"),Color("6ac2a1"),Color("c65c62")][style]
 	var ink=[TEXT,Color("251f1b"),CYAN,HOT][style]
-	if not active:bg=Color("132134");edge=Color("26394d");ink=Color("61768c")
+	if not active:bg=Color("1e2424");edge=Color("373b36");ink=Color("737d78")
 	elif over:bg=bg.lightened(.12);edge=Color.WHITE
-	box(x,y+2,w,h,Color("07111d"),Color.TRANSPARENT,7)
+	box(x,y+2,w,h,Color("090d10"),Color.TRANSPARENT,7)
 	box(x,y,w,h,bg,edge,7)
-	line(x+7,y+2,x+w-7,y+2,Color(1,1,1,.082))
+	wash(x+1,y+1,w-2,h-2,Color(1,.92,.71,.132 if active else .035),Color(.03,.022,.018,.29))
+	line(x+3,y+2,x+w-3,y+2,Color(1,.956,.78,.26 if active else .077))
+	line(x+3,y+h-3,x+w-3,y+h-3,Color(0,0,0,.27))
+	if style==1 and active and w>=135:
+		for px in [x+16,x+w-16]:
+			rhomb(px,y+h*.5,6,Color("865024"))
+			rhomb(px,y+h*.5,3,GOLD)
 	center(x+w*.5,y+h*.5-1,t,size,ink,bold)
 	add_area(rect,fn,tip)
 func glyph(x,y,kind,col):
@@ -180,7 +196,9 @@ func glyph(x,y,kind,col):
 			else:
 				for r in [6,10]:paint.draw_arc(o,r,-.85,.85,16,col,1.8,true)
 func header():
-	rectangle(0,0,1600,76,Color("0a1625"))
+	rectangle(0,0,1600,76,Color("161a1c"))
+	wash(0,0,1600,75,Color(.27,.31,.29,.38),Color(.04,.044,.056,.26))
+	glow(56,37,64,Color(.23,.86,.68,.18))
 	line(0,76,1600,76,BRASS,2)
 	line(0,73,1600,73,LINE)
 	mark(55,38,41)
@@ -193,7 +211,7 @@ func header():
 	glyph(580,37,"mine",CYAN)
 	txt(605,29,"矿洞耐久",16,TEXT,bold)
 	right(809,29,"%d / 1000"%main.mine_hp,16,CYAN,bold)
-	box(606,47,203,6,Color("28394e"))
+	box(606,47,203,6,Color("403930"))
 	box(606,47,maxf(1,203*main.mine_hp/1000.),6,CYAN if main.mine_hp>300 else HOT,Color.TRANSPARENT,3)
 	coin(885,38,13)
 	txt(912,36,str(main.gold),26,GOLD,bold)
@@ -241,8 +259,10 @@ func draft_panel():
 		var rect=Rect2(1244,y,330,62)
 		var hover=rect.has_point(pointer) and not covered()
 		var tone=main.gem_color(g).lightened(.24)
-		box(1244,y,330,62,Color("154348") if active else (Color("21354c") if hover else BG),CYAN if active else LINE,7,2 if active else 1)
-		glow(1282,y+30,39,Color(tone,.29))
+		box(1244,y,330,62,Color("264b42") if active else (Color("373f39") if hover else BG),CYAN if active else LINE,7,2 if active else 1)
+		wash(1246,y+2,81,58,Color(tone,.10),Color(0,0,0,.26))
+		glow(1282,y+30,47,Color(tone,.39))
+		if active:rectangle(1245,y+3,4,56,CYAN)
 		icon(g.type,1282,y+30,61)
 		txt(1327,y+19,main.gem_name(g),19,TEXT if not used else FAINT,bold)
 		txt(1327,y+43,ability(g),15,tone)
@@ -319,13 +339,18 @@ func battle_panel():
 		center(1408,357,"可以继续换位、精炼与合成",19)
 		btn(1244,506,330,47,"开始战斗     Space",main.start_wave,1)
 func sidebar():
-	rectangle(1220,77,380,823,Color("0b1727"))
+	rectangle(1220,77,380,823,Color("161a1c"))
+	wash(1224,77,376,230,Color(.361,.264,.15,.27),Color.TRANSPARENT)
+	wash(1224,576,376,238,Color(.26,.346,.29,.19),Color.TRANSPARENT)
 	line(1220,77,1220,900,BRASS,2)
+	for y in [83,576,888]:
+		rhomb(1221,y,7,BRASS)
+		rhomb(1221,y,4,GOLD)
 	line(1224,77,1224,900,LINE)
 	if main.selected_gem!=null:tower_panel(main.selected_gem)
 	elif main.phase in ["place","select"]:draft_panel()
 	else:battle_panel()
-	line(1244,575,1574,575,LINE)
+	filigree(1409,575,336)
 	panel_title(1244,608,"来袭情报","第 %02d 波"%front())
 	var w=330.0/groups.size()
 	for i in groups.size():
@@ -387,7 +412,9 @@ func world():
 			var col=HOT if i==0 else (CYAN if i==6 else GOLD)
 			var r=clampf(s*.45,14,27)
 			glow(p.x,p.y,r*2.1,Color(col,.3))
-			paint.draw_circle(p,r+1,Color("#0c1525"),true,-1,true)
+			rhomb(p.x,p.y,r*1.21,Color("452b18"))
+			rhomb(p.x,p.y,r*1.14,col)
+			paint.draw_circle(p,r+1,Color("151818"),true,-1,true)
 			paint.draw_arc(p,r-1,0,TAU,40,col,2,true)
 			center(p.x,p.y-1,"S" if i==0 else ("M" if i==6 else str(i)),int(r*1.22),col)
 		for g in groups:
@@ -413,7 +440,7 @@ func world():
 	if not main.wave_active:
 		for q in main.placed_this_wave:
 			var p=screen(q.cell)
-			var y=p.y-900/main.cam_d*.99-4*sin(t*3)
+			var y=p.y-900/main.cam_d*1.14-4*sin(t*3)
 			var col=CYAN if main.chosen_keep==q else GOLD
 			poly([Vector2(p.x-6,y-7),Vector2(p.x+6,y-7),Vector2(p.x,y)],col)
 	if not on_board(pointer) or covered() or main.hover_cell.x<0:return
@@ -431,11 +458,13 @@ func world():
 			txt(pointer.x+22,pointer.y-11,"+%d 格"%main.preview.diff,17,CYAN,bold)
 	if under!=null or main.wave_active:card_tip=main._hover_tip(pointer,c)
 func footer():
-	rectangle(0,817,1220,83,Color("0b1727"))
+	rectangle(0,817,1220,83,Color("161a1c"))
+	wash(0,818,1220,82,Color(.275,.322,.3,.35),Color(.04,.044,.056,.26))
 	line(0,817,1220,817,BRASS,2)
+	line(0,821,1220,821,LINE)
 	var title={"place":"布阵","select":"留塔","wave":"防守","ready":"备战","altar":"祭坛"}[main.phase]
 	if main.hammer_mode:title="拆除"
-	box(23,838,89,40,Color("154243"),Color("307572"))
+	box(23,838,89,40,Color("223e38"),Color("497363"))
 	center(67,857,title,21,CYAN,head)
 	var t="左键放置宝石，放满 5 颗后保留 1 颗"
 	if main.phase=="select":t="再点一次场上宝石或按空格确认留塔"
@@ -477,9 +506,10 @@ func hide_altar():
 func modal_frame(w,h,title):
 	var x=800-w*.5
 	var y=450-h*.5
-	box(x-5,y-5,w+10,h+10,Color("08121e"),BRASS,14)
+	box(x-5,y-5,w+10,h+10,Color("0b0f10"),BRASS,14)
 	box(x,y,w,h,NAVY,LINE,11)
-	line(x+34,y+82,x+w-34,y+82,LINE)
+	wash(x+1,y+1,w-2,81,Color(.344,.279,.201,.31),Color.TRANSPARENT)
+	filigree(x+w*.5,y+82,w-63)
 	mark(x+61,y+41,28)
 	txt(x+110,y+39,title,28,GOLD,head)
 	if modal!="resume" and not main.game_over:
@@ -521,7 +551,7 @@ func book():
 		var locked=rec.get("secret",false) and not main.unlocked_secrets.has(rec.id) and miss>0
 		var r=Rect2(x,y,618,110)
 		var focused=pin==rec.id
-		box(x,y,618,110,Color("18364a") if r.has_point(pointer) else BG,GOLD if focused else (CYAN if miss==0 else LINE))
+		box(x,y,618,110,Color("2b423e") if r.has_point(pointer) else BG,GOLD if focused else (CYAN if miss==0 else LINE))
 		icon(rec.id,x+58,y+55,96)
 		txt(x+121,y+21,rec.name,20,GOLD,bold)
 		right(x+597,y+21,("追踪中   " if focused else "")+("已齐全" if miss==0 else "缺 %d 件"%miss),16,CYAN if not miss else FAINT,bold)
@@ -554,7 +584,7 @@ func bestiary():
 	for i in types.size():
 		var x=175+(i%7)*180
 		var y=219+floor(i/7.)*151
-		box(x,y,169,140,Color("154348") if species==i else BG,CYAN if species==i else LINE)
+		box(x,y,169,140,Color("264b42") if species==i else BG,CYAN if species==i else LINE)
 		icon(types[i],x+84,y+53,106)
 		center(x+84,y+117,main.waves_data.enemies[types[i]].name,17,TEXT)
 		add_area(Rect2(x,y,169,140),func():species=i)
@@ -694,7 +724,7 @@ func tooltip():
 	var h=lines.size()*28+25
 	var x=pointer.x+21 if pointer.x<1020 else pointer.x-w-22
 	var y=clampf(pointer.y+19,6,891-h)
-	box(x,y,w,h,Color("081422fb"),BRASS,8)
+	box(x,y,w,h,Color("141919fb"),BRASS,8)
 	for i in lines.size():txt(x+18,y+25+28*i,lines[i],17,GOLD if i==0 else TEXT,bold if i==0 else body)
 func draw():
 	pointer=paint.get_viewport().get_mouse_position()

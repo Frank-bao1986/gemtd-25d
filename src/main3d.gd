@@ -200,26 +200,28 @@ func _build_scene() -> void:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode=Environment.BG_COLOR
-	env.background_color=Color("091625")
+	env.background_color=Color("15232b")
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("d6eaff")
+	env.ambient_light_color=Color("edeaff")
 	env.ambient_light_energy=.57
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -31, 0)
-	sun.light_energy = 1.05
+	sun.light_energy = .94
+	sun.light_color = Color("fff0d7")
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.shadow_opacity=.64
+	sun.shadow_opacity=.68
 	sun.directional_shadow_max_distance = 70.0
 	add_child(sun)
 	var rim=DirectionalLight3D.new()
 	rim.light_color=Color("96c8ff")
-	rim.light_energy=1.04
+	rim.light_energy=.81
 	rim.rotation_degrees=Vector3(-24,141,0)
 	add_child(rim)
 	var scenery=load("res://models/valley.glb").instantiate()
+	visuals.paint_model(scenery)
 	add_child(scenery)
 	for child in scenery.get_children():
 		if child is MeshInstance3D:child.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -238,11 +240,9 @@ func _build_scene() -> void:
 	# 地面：优先用模型地砖（manifest.tiles，3 款烘焙进单 ArrayMesh），否则程序化 quad
 	ground_mi = MeshInstance3D.new()
 	ground_mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.85
-	mat.metallic_specular = 0.25   # 压低天空反射，棋盘不再泛白
-	ground_mi.material_override = mat
+	ground_mat.shader=preload("res://src/glade.gdshader")
+	ground_mat.set_shader_parameter("meadow",preload("res://art/glade.png"))
+	ground_mi.material_override=ground_mat
 	add_child(ground_mi)
 	_load_tile_meshes()
 
@@ -1062,9 +1062,9 @@ func _build_gem_lv_visuals(g: Dictionary, root: Node3D, col: Color) -> void:
 		var ring := MeshInstance3D.new()
 		ring.name = "LVring%d" % i
 		var t := TorusMesh.new()
-		t.inner_radius=.456;t.outer_radius=.478;t.rings=24;t.ring_segments=4
+		t.inner_radius=.468;t.outer_radius=.481;t.rings=24;t.ring_segments=4
 		ring.mesh = t
-		ring.material_override = visuals.emissive_mat(col.lightened(0.4))
+		ring.material_override = visuals.emissive_mat(Color(col,.58))
 		ring.position = Vector3(0, 0.06 + i * 0.05, 0)
 		root.add_child(ring)
 	# 迷你徽章：只显示 Lv（名字走悬停详情卡），字号×像素=世界高度约 0.17，不到 1/5 格。
@@ -1166,7 +1166,7 @@ func _add_enemy_visual(e: Dictionary) -> void:
 	bar.name = "HPBar"
 	bar.position = Vector3(0, top + 0.34, 0)
 	var bg := MeshInstance3D.new()
-	var bgq := QuadMesh.new(); bgq.size = Vector2(.85,.14)
+	var bgq := QuadMesh.new(); bgq.size = Vector2(.824,.112)
 	bg.mesh = bgq
 	bg.material_override = visuals.emissive_mat(Color(.015,.02,.03,.97))
 	bar.add_child(bg)
@@ -1174,7 +1174,7 @@ func _add_enemy_visual(e: Dictionary) -> void:
 	# （Godot 4.3 QuadMesh 无 center 属性，用 父枢轴 + 子网格偏移 实现）
 	var fill := Node3D.new()
 	fill.position = Vector3(-0.39,0,.002)
-	var fq := QuadMesh.new(); fq.size = Vector2(0.78, 0.09)
+	var fq := QuadMesh.new(); fq.size = Vector2(0.78, 0.065)
 	var fm := MeshInstance3D.new()
 	fm.mesh = fq
 	fm.position = Vector3(0.39, 0.0, 0.0)
@@ -1392,12 +1392,17 @@ func chain_zap(from_e: Dictionary, gem: Dictionary, dmg: float, jumps: int) -> v
 			var d: float = Vector2(e["x"], e["y"]).distance_to(Vector2(cur["x"], cur["y"]))
 			if d < 3.0 and d < best_d: best = e; best_d = d
 		if best == null: break
-		fx.zap(elev(best, 0.6), elev(cur, 0.6), Color(0.55, 0.8, 1.0), 0.16)
-		deal_damage(best, dmg, gem_dmg_type(gem), "", gem, elev(best, 1.4))
+		fx.zap(_impact(cur),_impact(best),Color("51bbff"),.296)
+		deal_damage(best, dmg, gem_dmg_type(gem), "", gem, elev(best, 1.4),true)
 		hit.append(best)
 		if gem_special(gem)=="freeze_blood":best.freeze_t=maxf(best.freeze_t,.38)
 		cur = best
 		dmg *= 0.75
+
+func _impact(e:Dictionary)->Vector3:
+	var yaw=float(e.get("yaw",0))
+	var h=1.36 if e.fly else (.85 if e.get("boss",false) or e.get("type","")=="titan" else .58)
+	return elev(e,h)+Vector3(cos(yaw),0,-sin(yaw))*e.get("lane",0.0)
 
 func elev(e: Dictionary, h: float) -> Vector3:
 	return Vector3(float(e["x"]), h, float(e["y"]))
@@ -1429,8 +1434,8 @@ func cast_skill(sk: String, g: Dictionary, center2: Vector2, lv: int) -> bool:
 				if n > best_n: best_n = n; best = e
 			if best == null: return false
 			var bx := float(best["x"]); var by := float(best["y"])
-			var bp := Vector3(bx, 0.5, by)
-			fx.ring(bp, 1.6, Color(1.0, 0.42, 0.08, 0.95), 0.65)
+			var bp := _impact(best)
+			fx.ring(Vector3(bx,0,by), 1.6, Color(1.0, 0.42, 0.08, 0.95), 0.65)
 			fx.burst(bp, Color(1.0, 0.7, 0.2), 0.65, 1.8)
 			for e in visible:
 				if Vector2(e["x"], e["y"]).distance_to(Vector2(bx, by)) <= 1.5:
@@ -1444,7 +1449,7 @@ func cast_skill(sk: String, g: Dictionary, center2: Vector2, lv: int) -> bool:
 			var cnt := 0
 			for e in sorted:
 				if cnt >= 8: break
-				fx.zap(c3 + Vector3(0, 1.3, 0), elev(e, 0.6), Color(0.45, 0.75, 1.0), 0.3)
+				fx.zap(c3 + Vector3(0, 1.3, 0), _impact(e), Color(0.45, 0.75, 1.0), 0.3)
 				var tdmg := 145.0 + 70.0 * (lv - 1)
 				damage(e,tdmg,g)
 				fx.text(elev(e,.6), str(int(tdmg)), Color(0.7, 0.9, 1.0), 32, 0.7)
@@ -1469,9 +1474,9 @@ func cast_skill(sk: String, g: Dictionary, center2: Vector2, lv: int) -> bool:
 			for e in visible:
 				if best2 == null or float(e["hp"]) > float(best2["hp"]): best2 = e
 			if best2 == null: return false
-			fx.beam(c3 + Vector3(0, 1.5, 0), elev(best2, 0.6), Color(1.0, 0.9, 0.45), 0.55, 0.16)
-			fx.hit(elev(best2, 0.6), Color(1, 0.95, 0.6), 0.5, 1.6)
-			fx.burst(elev(best2, 0.6), Color(1, 0.95, 0.6), 0.6, 1.5)
+			fx.beam(c3 + Vector3(0, 1.5, 0), _impact(best2), Color(1.0, 0.9, 0.45), 0.55, 0.16)
+			fx.hit(_impact(best2), Color(1, 0.95, 0.6), 0.5, 1.6)
+			fx.burst(_impact(best2), Color(1, 0.95, 0.6), 0.6, 1.5)
 			var sdmg := 480.0 + 200.0 * (lv - 1)
 			damage(best2,sdmg,g)
 			fx.text(elev(best2,.6), str(int(sdmg)), Color(1, 0.9, 0.5), 44, 0.9)
@@ -1495,8 +1500,8 @@ func cast_skill(sk: String, g: Dictionary, center2: Vector2, lv: int) -> bool:
 				if String(e["type"]).begins_with("boss") or String(e["type"]) == "titan" or bool(waves_data["enemies"][e["type"]].get("stealth", false)): continue
 				if victim == null or float(e["hp"]) < float(victim["hp"]): victim = e
 			if victim == null: return false
-			fx.beam(c3 + Vector3(0, 1.0, 0), elev(victim, 0.5), Color(0.95, 0.25, 0.5), 0.5, 0.14)
-			fx.vortex(elev(victim, 0.5), Color(0.95, 0.35, 0.55), 0.55)
+			fx.beam(c3 + Vector3(0, 1.0, 0), _impact(victim), Color(0.95, 0.25, 0.5), 0.5, 0.14)
+			fx.vortex(_impact(victim), Color(0.95, 0.35, 0.55), 0.55)
 			fx.text(elev(victim,.6), "吞噬!", Color(0.95, 0.5, 0.45), 26, 0.9)
 			damage(victim,victim.hp,g)
 			return true
@@ -1532,7 +1537,7 @@ func poison(e,g,dps,time):
 		e.poison_source=g
 		e.poison_dps=dps
 
-func deal_damage(e:Dictionary,dmg:float,dtype:String,sp:String,g:Dictionary,origin:Vector3):
+func deal_damage(e:Dictionary,dmg:float,dtype:String,sp:String,g:Dictionary,origin:Vector3,chained:=false):
 	if e.hp<=0:return
 	var et:Dictionary=waves_data.enemies[e.type]
 	var value=dmg*g.get("amp",1.0)
@@ -1574,26 +1579,28 @@ func deal_damage(e:Dictionary,dmg:float,dtype:String,sp:String,g:Dictionary,orig
 	if quick:return
 	if audio_cd<=0:sound("hit");audio_cd=.11
 	var col=gem_color(g).lightened(.25)
-	var to=elev(e,1.24 if e.fly else .58)+Vector3(cos(e.get("yaw",0)),0,-sin(e.get("yaw",0)))*e.get("lane",0.0)
-	fx.beam(origin,to,col,.14,.075)
-	if game_speed<=4 or crit:fx.hit(to,col,.19,.68)
-	if splash:fx.ring(elev(e,.02),1.5,col,.32)
+	var to=_impact(e)
+	if chained:fx.hit(to,col,.245,.72)
+	else:
+		if g.get("prism"):origin=g.prism.global_position
+		fx.shoot(g,origin,to,crit)
+	if splash:fx.ring(elev(e,.02),1.5,col,.39)
 	if crit:fx.burst(to,Color("ffad42"),.45,1.08)
 	if not quiet and (crit or game_speed<=2) and game_time>=e.get("number_at",0):
 		e.number_at=game_time+.27
-		fx.text(to,str(roundi(final))+("!" if crit else ""),Color("ffbd5a") if crit else Color.WHITE,41 if crit else 31,.58)
+		fx.text(to+Vector3.UP*.266,str(roundi(final))+("!" if crit else ""),Color("ffbd5a") if crit else Color.WHITE,41 if crit else 31,.58)
 
 # ============================================================
-# 地面：路 / 阻挡 / 出生终点 一目了然（单 ArrayMesh，重建表面即刷新）
+# 地面：地砖静态合批，石路与建筑暗部使用寻路遮罩
 # ============================================================
 var _path_cells := {}
 var _overlaps := {}
 
 # ---------- 地砖模型：manifest.tiles 的 .glb 烘焙进单 ArrayMesh（静态，只烘一次） ----------
-# 放置只改颜色 → 地砖模式用半透明染色贴片覆盖层（6K顶点，<5ms）；程序化回退则直接重建地面
+# 地形只烘焙一次。放置、拆除和切换路线只更新每格两字节的遮罩。
 var _tile_geo: Array = []   # 每款: 去索引 PackedVector3Array
-var _ground_baked := false
-var tint_mi: MeshInstance3D
+var ground_mat:=ShaderMaterial.new()
+var route_map:ImageTexture
 
 func _load_tile_meshes() -> void:
 	var paths: Variant = visuals.manifest.get("tiles", null)
@@ -1616,13 +1623,10 @@ func _load_tile_meshes() -> void:
 				for k in idx.size(): vpos.append(v[idx[k]])
 		if not vpos.is_empty(): _tile_geo.append(vpos)
 	if _tile_geo.is_empty(): return
-	# 静态地砖几何：烘焙一次（近白，光照靠材质），染色交给覆盖层
+	# 静态地砖几何，表面材质根据世界坐标采样
 	# 关键：地砖整体下沉 0.12 → 顶面恰在 y=0，路线丝带/悬停框/等级环等原有元素不被埋
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# 注意：Godot 的顶点色默认按「线性」解释（vertex_color_is_srgb=false），
-	# 所以这里的 0.2 左右就是屏幕上的中灰；写 0.6 会直接变成近白（棋盘过曝的真正原因）。
-	st.set_color(Color(.064,.13,.177))
 	for cy in grid.rows:
 		for cx in grid.cols:
 			var vp: PackedVector3Array = _tile_geo[(cx * 31 + cy * 17 + cx * cy) % _tile_geo.size()]
@@ -1631,16 +1635,6 @@ func _load_tile_meshes() -> void:
 				st.add_vertex(vp[k] + off)
 	st.generate_normals()
 	ground_mi.mesh = st.commit()
-	_ground_baked = true
-	# 染色覆盖层（半透明贴片，材质与路线丝带同款）
-	tint_mi = MeshInstance3D.new()
-	var tmat := StandardMaterial3D.new()
-	tmat.vertex_color_use_as_albedo = true
-	tmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tmat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	tint_mi.material_override = tmat
-	add_child(tint_mi)
 
 func _find_mesh_in(n: Node) -> Mesh:
 	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
@@ -1658,45 +1652,22 @@ func _refresh_ground_colors() -> void:
 		_path_cells[c] = true
 	if not wave_active:_aura_haste=1.25 if placed_gems.any(func(g):return g.get("cid","")=="world_tree") else 1.0
 	_rebuild_route()
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for cy in grid.rows:
-		for cx in grid.cols:
-			var c := Vector2i(cx, cy)
-			var shade=sin(cx*.48+cy*.17)*.013+cos(cy*.37)*.018+sin(cx*91+cy*13.0)*.006
-			var col := Color("244556") if (cx+cy)%2 else Color("284958")
-			col+=Color(shade,shade,shade,0)
-			if _path_cells.has(c) and route_visible: col = Color("927036")
-			if blocks.has(c): col = Color(0.34, 0.27, 0.22)
-			var g: Variant = gem_at(c)
-			if g != null: col = gem_color(g).darkened(0.3)
-			if c == grid.spawn: col = Color(0.55, 0.16, 0.16)
-			if c == grid.exit_pt: col = Color(0.1, 0.36, 0.55)
-			if _ground_baked:
-				# 覆盖贴片：压在浅色地砖上，alpha 由底色亮度决定（路/宝石格更不透明）
-				var a := 0.60 if (_path_cells.has(c) or blocks.has(c) or gem_at(c) != null
-					or c == grid.spawn or c == grid.exit_pt) else 0.65
-				var tc := Color(col.r, col.g, col.b, a)
-				var x0 := float(cx) + 0.02; var x1 := float(cx + 1) - 0.02
-				var z0 := float(cy) + 0.02; var z1 := float(cy + 1) - 0.02
-				var y := 0.014   # 地砖顶面=0 之上、路线丝带(0.055)之下
-				var p00 := Vector3(x0, y, z0); var p10 := Vector3(x1, y, z0)
-				var p11 := Vector3(x1, y, z1); var p01 := Vector3(x0, y, z1)
-				_cquad(st, p00, p11, p01, tc)
-				_cquad(st, p00, p10, p11, tc)
-			else:
-				# 程序化回退：每格一个上向四边形（Godot 前面=顺时针绕序）
-				var x0b := float(cx) + 0.03; var x1b := float(cx + 1) - 0.03
-				var z0b := float(cy) + 0.03; var z1b := float(cy + 1) - 0.03
-				var q00 := Vector3(x0b, 0.0, z0b); var q10 := Vector3(x1b, 0.0, z0b)
-				var q11 := Vector3(x1b, 0.0, z1b); var q01 := Vector3(x0b, 0.0, z1b)
-				_cquad(st, q00, q11, q01, col)
-				_cquad(st, q00, q10, q11, col)
-	st.generate_normals()
-	if _ground_baked:
-		tint_mi.mesh = st.commit()
+	if not ground_mi.mesh:
+		# Replacement projects may omit the tile GLBs.
+		var plane:=PlaneMesh.new()
+		plane.size=Vector2(grid.cols,grid.rows)
+		ground_mi.mesh=plane
+		ground_mi.position=Vector3(grid.cols*.5,0,grid.rows*.5)
+	var mask:=Image.create(grid.cols,grid.rows,false,Image.FORMAT_RG8)
+	if route_visible:
+		for cell in _path_cells:mask.set_pixelv(cell,Color.RED)
+	for cell in blocks:mask.set_pixelv(cell,Color.GREEN)
+	for g in placed_gems:mask.set_pixelv(g.cell,Color.GREEN)
+	if route_map==null:
+		route_map=ImageTexture.create_from_image(mask)
+		ground_mat.set_shader_parameter("route_map",route_map)
 	else:
-		ground_mi.mesh = st.commit()
+		route_map.update(mask)
 
 func _cquad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
 	st.set_color(col)
@@ -1709,8 +1680,7 @@ func _cquad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> 
 # ============================================================
 const ROUTE_Y := 0.055
 const ARROW_Y := 0.062
-const ROUTE_COL := Color(1.0, 0.82, 0.25, 0.55)
-const ARROW_COL := Color(1.0, 0.88, 0.35, 0.95)
+const ARROW_COL := Color(1.0, .874, .508, .91)
 
 func _rebuild_route():
 	var path=map_path()
@@ -1721,8 +1691,8 @@ func _rebuild_route():
 		var b=cell_center3(path[i+1])+Vector3.UP*ROUTE_Y
 		var d=b-a
 		var v=d.cross(Vector3.UP)
-		var w=v*.26
-		var col=Color(.96,.69,.25,.36)
+		var w=v*.32
+		var col=Color(.86,.61,.29,.105)
 		_cquad(st,a+w,b+w,b-w,col)
 		_cquad(st,a+w,b-w,a-w,col)
 		if i%2==0 and not path[i] in grid.waypoints and not (i>0 and path[i] in _overlaps):
@@ -1771,6 +1741,7 @@ func _process(raw_dt:float)->void:
 	if paused or game_over or altar_open or hud.modal!="":return
 	var dt=minf(raw_dt,.12)
 	effect_time+=dt
+	ground_mat.set_shader_parameter("grid_weight",.29 if wave_active else 1.0)
 	var mv=Input.get_vector("ui_left","ui_right","ui_up","ui_down")
 	mv.x+=int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A))
 	mv.y+=int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))

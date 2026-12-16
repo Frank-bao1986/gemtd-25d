@@ -2,9 +2,11 @@
 
 一款中文 2.5D 迷宫塔防游戏，使用 Godot 4.3 开发。每波放置五颗宝石，保留一座塔，利用剩余石块延长地面路线。通过相邻合并、战士晋升和 36 条祭坛配方，守住 60 波进攻。
 
-![宝石 TD 战斗演示](docs/screens/Combat.png)
+![第 46 波攻击特效，使用游戏内预设测试阵容](docs/screens/Combat.png)
 
-[棋盘](docs/screens/Board.png) · [怪物图鉴](docs/screens/Bestiary.png) · [进阶配方](docs/screens/Recipes.png)
+新版以手绘风格的林地为战场，强调宝石的切面、铠甲的轮廓和法术的颜色。红宝石抛出火弧，青金石的电弧会在敌人间跳跃，月光石划出弯曲的星芒。滚轮拉近可以看清分叉、碎冰与命中火星。布阵时石路会随障碍物改道，开战后网格变淡。
+
+[棋盘](docs/screens/Board.png) · [全套模型](art/atlas.png) · [怪物图鉴](docs/screens/Bestiary.png) · [进阶配方](docs/screens/Recipes.png)
 
 ## 运行游戏
 
@@ -20,4 +22,4 @@ Windows 导出使用 4.3.stable 的 x86_64 发布模板。安装与编辑器版�
 
 ## 模型与资源
 
-当前模型生成器为 `docs/forge.py`。游戏图标来自 GLB 渲染生成的 `art/atlas.png`。历史 Blender 脚本仅用于参考，执行时会覆盖同名模型。详细步骤见[改版说明](docs/改版说明.md)。
+当前模型生成器为 `docs/forge.py`。图鉴和手牌使用 GLB 渲染生成的 `art/atlas.png`。历史 Blender 脚本仅用于参考，执行时会覆盖同名模型。详细步骤见[改版说明](docs/改版说明.md)。

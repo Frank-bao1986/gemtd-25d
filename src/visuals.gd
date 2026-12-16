@@ -8,6 +8,7 @@ extends RefCounted
 
 var main: Node                 # 宿主（main3d），用于取数据
 var manifest: Dictionary = {}
+var _pigments: Array[ShaderMaterial] = []
 var _scene_cache: Dictionary = {}   # path -> PackedScene
 var _mat_cache: Dictionary = {}     # "kind|r,g,b" -> material
 
@@ -26,6 +27,12 @@ func _init(p_main: Node) -> void:
 	if f != null:
 		var parsed: Variant = JSON.parse_string(f.get_as_text())
 		if parsed is Dictionary: manifest = parsed
+	for jewel in [false,true]:
+		var pigment:=ShaderMaterial.new()
+		pigment.shader=preload("res://src/tempera.gdshader")
+		pigment.set_shader_parameter("brush",preload("res://art/glade.png"))
+		pigment.set_shader_parameter("jewel",jewel)
+		_pigments.append(pigment)
 	_build_base_meshes()
 
 # ---------- manifest 查询 ----------
@@ -58,7 +65,16 @@ func _try_user_model(spec: Variant) -> Node3D:
 	var n: Node3D = inst
 	n.scale = Vector3.ONE * float(spec.get("scale",1.0))
 	n.position = Vector3(0, float(spec.get("y",0.0)), 0)
+	paint_model(n)
 	return n
+
+# Only Forge GLBs opt into the shared palette. User models retain their materials.
+func paint_model(n:Node3D):
+	for mi in _mesh_instances(n):
+		for s in mi.mesh.get_surface_count():
+			var mat:=mi.mesh.surface_get_material(s)
+			if mat and mat.resource_name=="Tempera":
+				mi.set_surface_override_material(s,_pigments[1 if mi.name in ["Prism","Orbit"] else 0])
 
 # ---------- 基础网格 ----------
 func _build_base_meshes() -> void:
@@ -281,10 +297,13 @@ func set_ghost(model: Node3D, ghost: bool) -> void:
 		for s in mi.mesh.get_surface_count():
 			var m := mi.mesh.surface_get_material(s)
 			if m is BaseMaterial3D:
-				mi.set_surface_override_material(s, _ghost_pair(m)[1 if ghost else 0])
+				if not ghost and m.resource_name=="Tempera":
+					mi.set_surface_override_material(s,_pigments[0])
+				else:
+					mi.set_surface_override_material(s, _ghost_pair(m)[1 if ghost else 0])
 
 
-# ---------- 特效（beam 走池，ring/burst 等走通用 fx 实例） ----------
+# ---------- 特效（程序化绘制或自定义场景） ----------
 ## 用户特效场景：fx 段按 kind 键；没有则返回 null 由主逻辑用程序化 mesh
 func fx_user(kind: String) -> Node3D:
 	var spec: Variant = _model_spec("fx", kind)
