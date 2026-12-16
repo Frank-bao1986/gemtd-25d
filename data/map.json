@@ -1,0 +1,14 @@
+{
+  "size": [32, 32],
+  "spawn": [0, 16],
+  "exit": [31, 16],
+  "waypoints": [[8, 8], [24, 8], [8, 24], [24, 24], [16, 16]],
+  "start_gold": 200,
+  "mine_hp": 1000,
+  "gem_levels": {
+	"desc": "宝石等级概率随波次提升：p(Lv1)=max(floor, 1-decay*wave)，剩余概率均分给 Lv2..max",
+	"decay": 0.05,
+	"floor": 0.30,
+	"max": 5
+  }
+}

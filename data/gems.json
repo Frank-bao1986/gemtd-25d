@@ -1,0 +1,105 @@
+{
+  "ruby": {
+    "name": "红宝石",
+    "race": "fire",
+    "dmgType": "physical",
+    "color": [
+      0.9,
+      0.25,
+      0.25
+    ],
+    "special": "cleave",
+    "base": {
+      "dmg": 54,
+      "range": 3.45,
+      "rate": 1.2
+    },
+    "desc": "半径 1.5 格溅射 55%"
+  },
+  "sapphire": {
+    "name": "蓝宝石",
+    "race": "ice",
+    "dmgType": "magic",
+    "color": [
+      0.25,
+      0.5,
+      0.95
+    ],
+    "special": "slow",
+    "base": {
+      "dmg": 25,
+      "range": 3.15,
+      "rate": 1.05
+    },
+    "desc": "范围内减速 35%，每级再加 4%"
+  },
+  "topaz": {
+    "name": "黄玉",
+    "race": "storm",
+    "dmgType": "physical",
+    "color": [
+      0.95,
+      0.8,
+      0.2
+    ],
+    "special": "split",
+    "base": {
+      "dmg": 39,
+      "range": 3.65,
+      "rate": 1.28
+    },
+    "desc": "分裂攻击 3 个目标"
+  },
+  "emerald": {
+    "name": "翡翠",
+    "race": "nature",
+    "dmgType": "physical",
+    "color": [
+      0.25,
+      0.8,
+      0.35
+    ],
+    "special": "aura_armor_break",
+    "base": {
+      "dmg": 53,
+      "range": 3.3,
+      "rate": 1.18
+    },
+    "desc": "相邻物理塔每级增伤 12%"
+  },
+  "moonstone": {
+    "name": "月光石",
+    "race": "light",
+    "dmgType": "magic",
+    "color": [
+      0.85,
+      0.85,
+      0.95
+    ],
+    "special": "crit",
+    "base": {
+      "dmg": 66,
+      "range": 3.7,
+      "rate": 1.02
+    },
+    "desc": "15% 暴击 ×3，射程内真视",
+    "sight": true
+  },
+  "amethyst": {
+    "name": "紫水晶",
+    "race": "toxin",
+    "dmgType": "magic",
+    "color": [
+      0.7,
+      0.35,
+      0.9
+    ],
+    "special": "anti_air",
+    "base": {
+      "dmg": 63,
+      "range": 4.15,
+      "rate": 1.04
+    },
+    "desc": "对空双倍，优先拦截飞行怪"
+  }
+}

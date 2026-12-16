@@ -1,0 +1,18 @@
+{
+  "merge_same": {
+    "count": 2,
+    "desc": "2颗同级同色相邻 → 升1级"
+  },
+  "merge_same4": {
+    "count": 4,
+    "desc": "4颗同级同色相邻 → 升2级"
+  },
+  "merge_random": {
+    "count": 3,
+    "desc": "3颗同级不同色相邻 → 随机高1级",
+    "enabled": false
+  },
+  "max_level": 5,
+  "combo_source": "combo_recipes.json",
+  "promote": "同色战士与相邻的 Lv3 以上同色普通塔合并，最多 Lv5"
+}

@@ -1,0 +1,1199 @@
+{
+  "combos": [
+    {
+      "id": "silver",
+      "name": "白银守卫",
+      "code": "B1+D1+Y1",
+      "color": [
+        0.8,
+        0.82,
+        0.88
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "sapphire",
+          1
+        ],
+        [
+          "moonstone",
+          1
+        ],
+        [
+          "topaz",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 123,
+        "range": 3.8,
+        "rate": 1.32
+      },
+      "special": "slow_hit",
+      "desc": "命中减速 60%，持续 1.2 秒",
+      "tier": "初阶"
+    },
+    {
+      "id": "malachite",
+      "name": "孔雀石",
+      "code": "E1+R1+P1",
+      "color": [
+        0.2,
+        0.62,
+        0.3
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "emerald",
+          1
+        ],
+        [
+          "ruby",
+          1
+        ],
+        [
+          "amethyst",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 88,
+        "range": 3.75,
+        "rate": 1.48
+      },
+      "special": "split",
+      "desc": "分裂攻击 3 个目标",
+      "tier": "初阶"
+    },
+    {
+      "id": "star_ruby",
+      "name": "星彩红宝石",
+      "code": "R1+R2+P1",
+      "color": [
+        0.95,
+        0.4,
+        0.3
+      ],
+      "dmgType": "magic",
+      "requires": [
+        [
+          "ruby",
+          1
+        ],
+        [
+          "ruby",
+          2
+        ],
+        [
+          "amethyst",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 164,
+        "range": 3.7,
+        "rate": 1.35
+      },
+      "special": "burn_aura",
+      "desc": "周围 2.5 格灼烧 76 点/秒",
+      "tier": "初阶",
+      "burn": 76
+    },
+    {
+      "id": "pink_diamond",
+      "name": "粉红钻石",
+      "code": "D1+D2+Y1",
+      "color": [
+        0.95,
+        0.55,
+        0.75
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "moonstone",
+          1
+        ],
+        [
+          "moonstone",
+          2
+        ],
+        [
+          "topaz",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 154,
+        "range": 4.15,
+        "rate": 1.36
+      },
+      "special": "crit",
+      "desc": "15% 暴击 ×5",
+      "tier": "初阶"
+    },
+    {
+      "id": "lapis",
+      "name": "青金石",
+      "code": "B1+B2+Y1",
+      "color": [
+        0.3,
+        0.4,
+        0.85
+      ],
+      "dmgType": "magic",
+      "requires": [
+        [
+          "sapphire",
+          1
+        ],
+        [
+          "sapphire",
+          2
+        ],
+        [
+          "topaz",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 135,
+        "range": 4,
+        "rate": 1.35
+      },
+      "special": "chain",
+      "desc": "连锁 3 次，每跳保留 75%",
+      "tier": "初阶"
+    },
+    {
+      "id": "peridot",
+      "name": "橄榄石",
+      "code": "E1+P1+Y2",
+      "color": [
+        0.6,
+        0.75,
+        0.3
+      ],
+      "dmgType": "magic",
+      "requires": [
+        [
+          "emerald",
+          1
+        ],
+        [
+          "amethyst",
+          1
+        ],
+        [
+          "topaz",
+          2
+        ]
+      ],
+      "base": {
+        "dmg": 162,
+        "range": 4.8,
+        "rate": 1.44
+      },
+      "special": "see_all",
+      "desc": "真视，对空双倍，优先对空",
+      "tier": "初阶",
+      "sight": true
+    },
+    {
+      "id": "warrior_b",
+      "name": "蓝宝石战士",
+      "code": "B1+B1+B1",
+      "color": [
+        0.25,
+        0.5,
+        0.95
+      ],
+      "dmgType": "physical",
+      "warrior": true,
+      "requires": [
+        [
+          "sapphire",
+          1
+        ],
+        [
+          "sapphire",
+          1
+        ],
+        [
+          "sapphire",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 94,
+        "range": 3.85,
+        "rate": 1.22
+      },
+      "skill": "frost_nova",
+      "desc": "12 秒一次冰环，2 格内定身",
+      "tier": "战士"
+    },
+    {
+      "id": "warrior_r",
+      "name": "红宝石战士",
+      "code": "R1+R1+R1",
+      "color": [
+        0.9,
+        0.25,
+        0.25
+      ],
+      "dmgType": "physical",
+      "warrior": true,
+      "requires": [
+        [
+          "ruby",
+          1
+        ],
+        [
+          "ruby",
+          1
+        ],
+        [
+          "ruby",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 116,
+        "range": 3.65,
+        "rate": 1.3
+      },
+      "skill": "flame_burst",
+      "desc": "8 秒一次爆破，密集区 260 伤害",
+      "tier": "战士"
+    },
+    {
+      "id": "warrior_y",
+      "name": "黄玉战士",
+      "code": "Y1+Y1+Y1",
+      "color": [
+        0.95,
+        0.8,
+        0.2
+      ],
+      "dmgType": "physical",
+      "warrior": true,
+      "requires": [
+        [
+          "topaz",
+          1
+        ],
+        [
+          "topaz",
+          1
+        ],
+        [
+          "topaz",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 96,
+        "range": 4.1,
+        "rate": 1.48
+      },
+      "skill": "thunder_chain",
+      "desc": "每 6 秒电击 8 个目标各 145 点",
+      "tier": "战士"
+    },
+    {
+      "id": "warrior_e",
+      "name": "翡翠战士",
+      "code": "E1+E1+E1",
+      "color": [
+        0.25,
+        0.8,
+        0.35
+      ],
+      "dmgType": "physical",
+      "warrior": true,
+      "requires": [
+        [
+          "emerald",
+          1
+        ],
+        [
+          "emerald",
+          1
+        ],
+        [
+          "emerald",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 118,
+        "range": 3.7,
+        "rate": 1.25
+      },
+      "skill": "wall_pulse",
+      "desc": "每 12 秒定身 2 格内地面怪 2 秒",
+      "tier": "战士"
+    },
+    {
+      "id": "warrior_d",
+      "name": "月光石战士",
+      "code": "D1+D1+D1",
+      "color": [
+        0.85,
+        0.85,
+        0.95
+      ],
+      "dmgType": "magic",
+      "warrior": true,
+      "requires": [
+        [
+          "moonstone",
+          1
+        ],
+        [
+          "moonstone",
+          1
+        ],
+        [
+          "moonstone",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 126,
+        "range": 4.2,
+        "rate": 1.21
+      },
+      "skill": "true_light",
+      "desc": "真视，每 10 秒全场狙击 480 点",
+      "tier": "战士",
+      "sight": true
+    },
+    {
+      "id": "warrior_p",
+      "name": "紫水晶战士",
+      "code": "P1+P1+P1",
+      "color": [
+        0.7,
+        0.35,
+        0.9
+      ],
+      "dmgType": "magic",
+      "warrior": true,
+      "requires": [
+        [
+          "amethyst",
+          1
+        ],
+        [
+          "amethyst",
+          1
+        ],
+        [
+          "amethyst",
+          1
+        ]
+      ],
+      "base": {
+        "dmg": 112,
+        "range": 4.3,
+        "rate": 1.24
+      },
+      "skill": "poison_mist",
+      "desc": "每 9 秒放毒，2 格内 90 点/秒 ×5",
+      "tier": "战士"
+    },
+    {
+      "id": "silver_knight",
+      "name": "白银骑士",
+      "code": "◆白银守卫+B2+R2",
+      "color": [
+        0.85,
+        0.87,
+        0.92
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "@silver",
+          1
+        ],
+        [
+          "sapphire",
+          2
+        ],
+        [
+          "ruby",
+          2
+        ]
+      ],
+      "base": {
+        "dmg": 337,
+        "range": 4.15,
+        "rate": 1.26
+      },
+      "special": "cleave_slow",
+      "desc": "溅射 55%，主目标减速 70%",
+      "tier": "进阶"
+    },
+    {
+      "id": "great_malachite",
+      "name": "巨大孔雀石",
+      "code": "◆孔雀石+D2+Y2",
+      "color": [
+        0.22,
+        0.68,
+        0.35
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "@malachite",
+          1
+        ],
+        [
+          "moonstone",
+          2
+        ],
+        [
+          "topaz",
+          2
+        ]
+      ],
+      "base": {
+        "dmg": 202,
+        "range": 4.1,
+        "rate": 1.54
+      },
+      "special": "split5",
+      "desc": "分裂攻击 5 个目标",
+      "tier": "进阶"
+    },
+    {
+      "id": "volcano",
+      "name": "火山",
+      "code": "◆星彩红宝石+R3+P2",
+      "color": [
+        0.9,
+        0.35,
+        0.15
+      ],
+      "dmgType": "magic",
+      "requires": [
+        [
+          "@star_ruby",
+          1
+        ],
+        [
+          "ruby",
+          3
+        ],
+        [
+          "amethyst",
+          2
+        ]
+      ],
+      "base": {
+        "dmg": 372,
+        "range": 4.2,
+        "rate": 1.25
+      },
+      "special": "burn_aura_strong",
+      "desc": "周围 2.5 格灼烧 215 点/秒",
+      "tier": "进阶",
+      "burn": 215
+    },
+    {
+      "id": "great_pink_diamond",
+      "name": "巨大粉红钻石",
+      "code": "◆粉红钻石+◆白银守卫+Y2",
+      "color": [
+        0.95,
+        0.5,
+        0.7
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "@pink_diamond",
+          1
+        ],
+        [
+          "@silver",
+          1
+        ],
+        [
+          "topaz",
+          2
+        ]
+      ],
+      "base": {
+        "dmg": 386,
+        "range": 4.65,
+        "rate": 1.21
+      },
+      "special": "cleave_crit",
+      "desc": "溅射 55%，20% 暴击 ×5",
+      "tier": "进阶"
+    },
+    {
+      "id": "bloodstone",
+      "name": "血石",
+      "code": "R4+P3+D2",
+      "color": [
+        0.75,
+        0.12,
+        0.15
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "ruby",
+          4
+        ],
+        [
+          "amethyst",
+          3
+        ],
+        [
+          "moonstone",
+          2
+        ]
+      ],
+      "base": {
+        "dmg": 412,
+        "range": 4.15,
+        "rate": 1.38
+      },
+      "special": "bloodlust",
+      "desc": "击杀修复矿洞 1 点",
+      "tier": "进阶"
+    },
+    {
+      "id": "topaz_sapphire",
+      "name": "黄玉蓝宝石",
+      "code": "B4+Y3+R3",
+      "color": [
+        0.4,
+        0.5,
+        0.9
+      ],
+      "dmgType": "magic",
+      "requires": [
+        [
+          "sapphire",
+          4
+        ],
+        [
+          "topaz",
+          3
+        ],
+        [
+          "ruby",
+          3
+        ]
+      ],
+      "base": {
+        "dmg": 316,
+        "range": 4.36,
+        "rate": 1.36
+      },
+      "special": "freeze_chance",
+      "desc": "50% 冰冻 0.8 秒",
+      "tier": "进阶"
+    },
+    {
+      "id": "sea_pearl",
+      "name": "深海珍珠",
+      "code": "P3+D3+E3",
+      "color": [
+        0.75,
+        0.85,
+        0.95
+      ],
+      "dmgType": "magic",
+      "requires": [
+        [
+          "amethyst",
+          3
+        ],
+        [
+          "moonstone",
+          3
+        ],
+        [
+          "emerald",
+          3
+        ]
+      ],
+      "base": {
+        "dmg": 329,
+        "range": 4.68,
+        "rate": 1.42
+      },
+      "special": "pierce",
+      "desc": "真视，穿透双抗，减速 40%",
+      "tier": "进阶",
+      "sight": true
+    },
+    {
+      "id": "paraiba",
+      "name": "帕拉伊巴碧玺",
+      "code": "P4+E3+Y2",
+      "color": [
+        0.1,
+        0.85,
+        0.75
+      ],
+      "dmgType": "magic",
+      "requires": [
+        [
+          "amethyst",
+          4
+        ],
+        [
+          "emerald",
+          3
+        ],
+        [
+          "topaz",
+          2
+        ]
+      ],
+      "base": {
+        "dmg": 336,
+        "range": 4.15,
+        "rate": 1.35
+      },
+      "special": "poison_splash",
+      "desc": "命中点 1.5 格施毒 110 点/秒 ×4",
+      "tier": "进阶"
+    },
+    {
+      "id": "chalcedony",
+      "name": "玉髓",
+      "code": "E2+E3+B2",
+      "color": [
+        0.35,
+        0.75,
+        0.5
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "emerald",
+          2
+        ],
+        [
+          "emerald",
+          3
+        ],
+        [
+          "sapphire",
+          2
+        ]
+      ],
+      "base": {
+        "dmg": 263,
+        "range": 4.2,
+        "rate": 1.45
+      },
+      "special": "aura_boost",
+      "desc": "相邻所有塔增伤 28%",
+      "tier": "进阶",
+      "aura": 0.28
+    },
+    {
+      "id": "obsidian",
+      "name": "黑曜石",
+      "code": "B4+Y4+D4",
+      "color": [
+        0.25,
+        0.2,
+        0.35
+      ],
+      "dmgType": "pure",
+      "requires": [
+        [
+          "sapphire",
+          4
+        ],
+        [
+          "topaz",
+          4
+        ],
+        [
+          "moonstone",
+          4
+        ]
+      ],
+      "base": {
+        "dmg": 505,
+        "range": 4.36,
+        "rate": 1.48
+      },
+      "special": "pure",
+      "desc": "纯粹伤害，无视双抗",
+      "tier": "进阶"
+    },
+    {
+      "id": "kohinoor",
+      "name": "光明之山",
+      "code": "◆巨大粉红钻石+◆白银骑士+D5",
+      "color": [
+        0.95,
+        0.95,
+        1.0
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "@great_pink_diamond",
+          1
+        ],
+        [
+          "@silver_knight",
+          1
+        ],
+        [
+          "moonstone",
+          5
+        ]
+      ],
+      "base": {
+        "dmg": 910,
+        "range": 5.1,
+        "rate": 1.45
+      },
+      "special": "cleave_crit",
+      "desc": "溅射 55%，20% 暴击 ×5",
+      "tier": "传奇"
+    },
+    {
+      "id": "monkey_king",
+      "name": "美猴王宝石",
+      "code": "◆玉髓+◆巨大孔雀石+E4",
+      "color": [
+        0.55,
+        0.8,
+        0.35
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "@chalcedony",
+          1
+        ],
+        [
+          "@great_malachite",
+          1
+        ],
+        [
+          "emerald",
+          4
+        ]
+      ],
+      "base": {
+        "dmg": 615,
+        "range": 4.9,
+        "rate": 1.51
+      },
+      "special": "split5",
+      "desc": "分裂 5 目标，相邻塔增伤 30%",
+      "tier": "传奇",
+      "aura": 0.3
+    },
+    {
+      "id": "crown_prince",
+      "name": "王储",
+      "code": "◆血石+◆火山+R4",
+      "color": [
+        0.9,
+        0.55,
+        0.2
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "@bloodstone",
+          1
+        ],
+        [
+          "@volcano",
+          1
+        ],
+        [
+          "ruby",
+          4
+        ]
+      ],
+      "base": {
+        "dmg": 1080,
+        "range": 4.95,
+        "rate": 1.32
+      },
+      "special": "cleave_blood",
+      "desc": "溅射、灼烧 320 点/秒、击杀修复",
+      "tier": "传奇",
+      "burn": 320
+    },
+    {
+      "id": "cullinan",
+      "name": "库利南钻石",
+      "code": "◆巨大粉红钻石+◆黄玉蓝宝石+B5",
+      "color": [
+        0.85,
+        0.9,
+        1.0
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "@great_pink_diamond",
+          1
+        ],
+        [
+          "@topaz_sapphire",
+          1
+        ],
+        [
+          "sapphire",
+          5
+        ]
+      ],
+      "base": {
+        "dmg": 1370,
+        "range": 5.15,
+        "rate": 1.2
+      },
+      "special": "crit30",
+      "desc": "30% 暴击 ×6",
+      "tier": "传奇"
+    },
+    {
+      "id": "adams_star",
+      "name": "亚当之星",
+      "code": "◆帕拉伊巴碧玺+◆黑曜石+P5",
+      "color": [
+        0.9,
+        0.85,
+        0.55
+      ],
+      "dmgType": "pure",
+      "requires": [
+        [
+          "@paraiba",
+          1
+        ],
+        [
+          "@obsidian",
+          1
+        ],
+        [
+          "amethyst",
+          5
+        ]
+      ],
+      "base": {
+        "dmg": 1310,
+        "range": 5,
+        "rate": 1.43
+      },
+      "special": "pure",
+      "desc": "纯伤附毒 310 点/秒 ×4",
+      "tier": "传奇"
+    },
+    {
+      "id": "red_coral",
+      "name": "红珊瑚",
+      "code": "◆深海珍珠+◆血石+E4",
+      "color": [
+        0.95,
+        0.3,
+        0.25
+      ],
+      "dmgType": "magic",
+      "requires": [
+        [
+          "@sea_pearl",
+          1
+        ],
+        [
+          "@bloodstone",
+          1
+        ],
+        [
+          "emerald",
+          4
+        ]
+      ],
+      "base": {
+        "dmg": 1120,
+        "range": 5.25,
+        "rate": 1.36
+      },
+      "special": "pierce_blood",
+      "desc": "真视穿透、减速 40%、击杀修复",
+      "tier": "传奇",
+      "sight": true
+    },
+    {
+      "id": "north_sword_eye",
+      "name": "北地剑眼",
+      "code": "◆黄玉蓝宝石+◆血石+B5",
+      "color": [
+        0.45,
+        0.65,
+        0.95
+      ],
+      "dmgType": "magic",
+      "requires": [
+        [
+          "@topaz_sapphire",
+          1
+        ],
+        [
+          "@bloodstone",
+          1
+        ],
+        [
+          "sapphire",
+          5
+        ]
+      ],
+      "base": {
+        "dmg": 1040,
+        "range": 4.85,
+        "rate": 1.44
+      },
+      "special": "freeze_blood",
+      "desc": "连锁 4 次并冰冻、击杀修复",
+      "tier": "传奇"
+    },
+    {
+      "id": "world_tree",
+      "name": "世界树翡翠",
+      "code": "◆巨大孔雀石+◆玉髓+E5",
+      "color": [
+        0.3,
+        0.85,
+        0.45
+      ],
+      "dmgType": "physical",
+      "requires": [
+        [
+          "@great_malachite",
+          1
+        ],
+        [
+          "@chalcedony",
+          1
+        ],
+        [
+          "emerald",
+          5
+        ]
+      ],
+      "base": {
+        "dmg": 868,
+        "range": 4.75,
+        "rate": 1.32
+      },
+      "special": "aura_haste",
+      "desc": "全场攻速 +25%，同类不叠加",
+      "tier": "传奇"
+    },
+    {
+      "id": "agate",
+      "name": "玛瑙",
+      "code": "???",
+      "color": [
+        0.8,
+        0.5,
+        0.3
+      ],
+      "dmgType": "magic",
+      "secret": true,
+      "requires": [
+        [
+          "amethyst",
+          5
+        ],
+        [
+          "emerald",
+          5
+        ],
+        [
+          "topaz",
+          5
+        ]
+      ],
+      "base": {
+        "dmg": 738,
+        "range": 4.6,
+        "rate": 1.28
+      },
+      "special": "random_proc",
+      "desc": "随机触发五倍暴击、冰冻或中毒",
+      "tier": "秘方"
+    },
+    {
+      "id": "dream_shrimp",
+      "name": "梦幻虾王",
+      "code": "???",
+      "color": [
+        0.95,
+        0.45,
+        0.4
+      ],
+      "dmgType": "physical",
+      "secret": true,
+      "requires": [
+        [
+          "ruby",
+          5
+        ],
+        [
+          "amethyst",
+          5
+        ],
+        [
+          "sapphire",
+          5
+        ]
+      ],
+      "base": {
+        "dmg": 662,
+        "range": 4.55,
+        "rate": 1.56
+      },
+      "skill": "devour",
+      "desc": "15 秒吞噬一只非隐身普通怪",
+      "tier": "秘方"
+    },
+    {
+      "id": "burning_stone",
+      "name": "燃烧石",
+      "code": "???",
+      "color": [
+        0.95,
+        0.45,
+        0.2
+      ],
+      "dmgType": "magic",
+      "secret": true,
+      "requires": [
+        [
+          "ruby",
+          5
+        ],
+        [
+          "moonstone",
+          5
+        ],
+        [
+          "ruby",
+          4
+        ],
+        [
+          "moonstone",
+          4
+        ]
+      ],
+      "base": {
+        "dmg": 789,
+        "range": 4.45,
+        "rate": 1.38
+      },
+      "special": "burn_aura_strong",
+      "desc": "周围 2.5 格灼烧 390 点/秒",
+      "tier": "秘方",
+      "burn": 390
+    },
+    {
+      "id": "alexandrite",
+      "name": "变石",
+      "code": "???",
+      "color": [
+        0.4,
+        0.6,
+        0.8
+      ],
+      "dmgType": "magic",
+      "secret": true,
+      "requires": [
+        [
+          "sapphire",
+          5
+        ],
+        [
+          "amethyst",
+          5
+        ],
+        [
+          "sapphire",
+          4
+        ],
+        [
+          "amethyst",
+          4
+        ]
+      ],
+      "base": {
+        "dmg": 745,
+        "range": 4.75,
+        "rate": 1.5
+      },
+      "special": "execute",
+      "desc": "30% 处决普通地面怪",
+      "tier": "秘方"
+    },
+    {
+      "id": "philosophers_stone",
+      "name": "贤者之石",
+      "code": "???",
+      "color": [
+        1.0,
+        0.8,
+        0.3
+      ],
+      "dmgType": "magic",
+      "secret": true,
+      "boost": true,
+      "requires": [],
+      "special_requires": "five_colors_min4",
+      "base": {
+        "dmg": 0,
+        "range": 0,
+        "rate": 0
+      },
+      "special": "",
+      "desc": "五色各 ≥4 级，免费升一座普通塔",
+      "tier": "秘方"
+    },
+    {
+      "id": "gem_giant",
+      "name": "宝石巨人",
+      "code": "???",
+      "color": [
+        0.8,
+        0.5,
+        0.9
+      ],
+      "dmgType": "physical",
+      "secret": true,
+      "requires": [],
+      "special_requires": "warriors5x3",
+      "base": {
+        "dmg": 2400,
+        "range": 5.6,
+        "rate": 1.5
+      },
+      "skill": "stomp",
+      "desc": "每 15 秒全场践踏并眩晕 1 秒",
+      "tier": "秘方"
+    }
+  ]
+}

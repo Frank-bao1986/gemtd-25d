@@ -1,0 +1,27 @@
+# Godot 4 import cache and local state
+.godot/
+.import/
+export_credentials.cfg
+*.translation
+*.tmp
+
+# Local builds
+build/
+dist/
+*.pck
+*.exe
+*.zip
+*.apk
+*.aab
+
+# Authoring tools and local files
+__pycache__/
+*.py[cod]
+*.blend1
+*.blend2
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

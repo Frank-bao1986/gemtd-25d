@@ -1,0 +1,467 @@
+{
+  "total": 60,
+  "hp_growth": 0.085,
+  "waves": [
+    {
+      "wave": 1,
+      "groups": [
+        {
+          "type": "grunt",
+          "count": 8,
+          "gap": 0.6
+        }
+      ],
+      "hint": "把塔放在路标附近，让敌人多次进入射程。"
+    },
+    {
+      "wave": 4,
+      "groups": [
+        {
+          "type": "grunt",
+          "count": 12,
+          "gap": 0.5
+        },
+        {
+          "type": "flyer",
+          "count": 4,
+          "gap": 0.8
+        }
+      ],
+      "hint": "飞行怪直穿中线，紫水晶优先对空。"
+    },
+    {
+      "wave": 7,
+      "groups": [
+        {
+          "type": "runner",
+          "count": 10,
+          "gap": 0.4
+        }
+      ],
+      "hint": "疾行怪：高速，放减速宝石！"
+    },
+    {
+      "wave": 10,
+      "groups": [
+        {
+          "type": "brute",
+          "count": 6,
+          "gap": 1.0
+        }
+      ],
+      "hint": "狂暴怪：生命低于一半时加速！"
+    },
+    {
+      "wave": 12,
+      "groups": [
+        {
+          "type": "swarm",
+          "count": 24,
+          "gap": 0.25
+        }
+      ],
+      "hint": "虫群：数量庞大，单体脆弱，要范围伤害！"
+    },
+    {
+      "wave": 15,
+      "groups": [
+        {
+          "type": "armored",
+          "count": 8,
+          "gap": 1.2
+        }
+      ],
+      "hint": "重甲怪：物理减免65%，换魔法伤害！"
+    },
+    {
+      "wave": 18,
+      "groups": [
+        {
+          "type": "shielder",
+          "count": 8,
+          "gap": 1.0
+        }
+      ],
+      "hint": "魔盾怪：魔法减免65%，换物理伤害！"
+    },
+    {
+      "wave": 20,
+      "groups": [
+        {
+          "type": "imp",
+          "count": 12,
+          "gap": 0.6
+        }
+      ],
+      "hint": "小恶魔：高速飞行群！"
+    },
+    {
+      "wave": 24,
+      "groups": [
+        {
+          "type": "brute",
+          "count": 10,
+          "gap": 0.8
+        },
+        {
+          "type": "armored",
+          "count": 6,
+          "gap": 1.0
+        }
+      ],
+      "hint": ""
+    },
+    {
+      "wave": 26,
+      "groups": [
+        {
+          "type": "ghost",
+          "count": 6,
+          "gap": 1.2
+        }
+      ],
+      "hint": "幽灵直飞矿洞，沿中线布置月光石！"
+    },
+    {
+      "wave": 30,
+      "groups": [
+        {
+          "type": "boss2",
+          "count": 1,
+          "gap": 1.0
+        }
+      ],
+      "hint": "中期BOSS：会回血，火力要够猛！"
+    },
+    {
+      "wave": 34,
+      "groups": [
+        {
+          "type": "swarm",
+          "count": 36,
+          "gap": 0.2
+        },
+        {
+          "type": "runner",
+          "count": 15,
+          "gap": 0.4
+        }
+      ],
+      "hint": ""
+    },
+    {
+      "wave": 38,
+      "groups": [
+        {
+          "type": "titan",
+          "count": 3,
+          "gap": 2.0
+        }
+      ],
+      "hint": "巨怪：高甲高魔抗+持续回血！"
+    },
+    {
+      "wave": 42,
+      "groups": [
+        {
+          "type": "ghost",
+          "count": 10,
+          "gap": 0.9
+        },
+        {
+          "type": "stealth",
+          "count": 8,
+          "gap": 1.0
+        }
+      ],
+      "hint": "隐身潮：月光石救场！"
+    },
+    {
+      "wave": 46,
+      "groups": [
+        {
+          "type": "titan",
+          "count": 5,
+          "gap": 1.6
+        },
+        {
+          "type": "shielder",
+          "count": 10,
+          "gap": 0.8
+        }
+      ],
+      "hint": ""
+    },
+    {
+      "wave": 50,
+      "groups": [
+        {
+          "type": "boss2",
+          "count": 2,
+          "gap": 6.0
+        }
+      ],
+      "hint": "双BOSS：矿坑危险！"
+    },
+    {
+      "wave": 54,
+      "groups": [
+        {
+          "type": "swarm",
+          "count": 48,
+          "gap": 0.15
+        },
+        {
+          "type": "imp",
+          "count": 16,
+          "gap": 0.5
+        }
+      ],
+      "hint": ""
+    },
+    {
+      "wave": 56,
+      "groups": [
+        {
+          "type": "titan",
+          "count": 8,
+          "gap": 1.2
+        }
+      ],
+      "hint": ""
+    },
+    {
+      "wave": 60,
+      "groups": [
+        {
+          "type": "boss3",
+          "count": 1,
+          "gap": 1.0
+        }
+      ],
+      "hint": "深渊领主突破即失败，集中火力！"
+    }
+  ],
+  "default_rule": {
+    "grunt_from": 1,
+    "runner_from": 7,
+    "armored_from": 15,
+    "flyer_from": 4,
+    "flyer_every4": true,
+    "brute_from": 10,
+    "swarm_from": 12,
+    "shielder_from": 18,
+    "imp_from": 20,
+    "ghost_from": 26,
+    "titan_from": 38
+  },
+  "enemies": {
+    "grunt": {
+      "name": "苦工",
+      "hp": 78,
+      "speed": 2.5,
+      "armor": 0,
+      "magicRes": 0,
+      "bounty": 2,
+      "color": [
+        0.55,
+        0.58,
+        0.62
+      ],
+      "leak": 10
+    },
+    "runner": {
+      "name": "疾行怪",
+      "hp": 62,
+      "speed": 4.5,
+      "armor": 0,
+      "magicRes": 0,
+      "bounty": 2,
+      "color": [
+        0.95,
+        0.45,
+        0.15
+      ],
+      "leak": 10
+    },
+    "armored": {
+      "name": "重甲怪",
+      "hp": 272,
+      "speed": 1.95,
+      "armor": 0.65,
+      "magicRes": 0,
+      "bounty": 5,
+      "color": [
+        0.4,
+        0.45,
+        0.5
+      ],
+      "leak": 18
+    },
+    "flyer": {
+      "name": "飞行怪",
+      "hp": 104,
+      "speed": 3.1,
+      "armor": 0,
+      "magicRes": 0,
+      "bounty": 4,
+      "color": [
+        0.3,
+        0.75,
+        0.95
+      ],
+      "fly": true,
+      "leak": 14
+    },
+    "stealth": {
+      "name": "隐身怪",
+      "hp": 196,
+      "speed": 2.85,
+      "armor": 0,
+      "magicRes": 0,
+      "bounty": 4,
+      "color": [
+        0.5,
+        0.3,
+        0.55
+      ],
+      "stealth": true,
+      "leak": 15
+    },
+    "brute": {
+      "name": "狂暴怪",
+      "hp": 201,
+      "speed": 2.54,
+      "armor": 0.2,
+      "magicRes": 0,
+      "bounty": 4,
+      "color": [
+        0.8,
+        0.4,
+        0.2
+      ],
+      "enrage": true,
+      "leak": 16
+    },
+    "swarm": {
+      "name": "虫群",
+      "hp": 43,
+      "speed": 3.35,
+      "armor": 0,
+      "magicRes": 0,
+      "bounty": 1,
+      "color": [
+        0.5,
+        0.7,
+        0.3
+      ],
+      "leak": 6
+    },
+    "shielder": {
+      "name": "魔盾怪",
+      "hp": 219,
+      "speed": 2.28,
+      "armor": 0,
+      "magicRes": 0.65,
+      "bounty": 5,
+      "color": [
+        0.35,
+        0.4,
+        0.85
+      ],
+      "leak": 16
+    },
+    "imp": {
+      "name": "小恶魔",
+      "hp": 97,
+      "speed": 4.25,
+      "armor": 0,
+      "magicRes": 0,
+      "bounty": 3,
+      "color": [
+        0.9,
+        0.25,
+        0.25
+      ],
+      "fly": true,
+      "leak": 12
+    },
+    "ghost": {
+      "name": "幽灵",
+      "hp": 139,
+      "speed": 2.8,
+      "armor": 0,
+      "magicRes": 0.2,
+      "bounty": 5,
+      "color": [
+        0.6,
+        0.75,
+        0.9
+      ],
+      "fly": true,
+      "stealth": true,
+      "leak": 15
+    },
+    "titan": {
+      "name": "巨怪",
+      "hp": 1230,
+      "speed": 1.52,
+      "armor": 0.5,
+      "magicRes": 0.3,
+      "bounty": 15,
+      "color": [
+        0.45,
+        0.35,
+        0.3
+      ],
+      "regen": 15,
+      "leak": 42
+    },
+    "boss": {
+      "name": "首领",
+      "hp": 1820,
+      "speed": 1.66,
+      "armor": 0.3,
+      "magicRes": 0.3,
+      "bounty": 55,
+      "color": [
+        0.85,
+        0.15,
+        0.15
+      ],
+      "leak": 125
+    },
+    "boss2": {
+      "name": "首领卫士",
+      "hp": 3260,
+      "speed": 1.5,
+      "armor": 0.4,
+      "magicRes": 0.4,
+      "bounty": 95,
+      "color": [
+        0.7,
+        0.2,
+        0.5
+      ],
+      "regen": 40,
+      "leak": 210
+    },
+    "boss3": {
+      "name": "深渊领主",
+      "hp": 5780,
+      "speed": 1.46,
+      "armor": 0.45,
+      "magicRes": 0.45,
+      "bounty": 180,
+      "color": [
+        0.9,
+        0.1,
+        0.1
+      ],
+      "regen": 80,
+      "enrage": true,
+      "leak": 1000
+    }
+  },
+  "hp_quadratic": 0.0026
+}
