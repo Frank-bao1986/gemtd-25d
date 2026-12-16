@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 128 128">
+<circle cx="64" cy="64" r="62" fill="#13181c" stroke="#8d603a" stroke-width="4"/>
+<circle cx="64" cy="64" r="56" fill="none" stroke="#f7ca83" stroke-width="2"/>
+<circle cx="64" cy="64" r="47" fill="#64efc0" fill-opacity=".12" stroke="#64efc0" stroke-width="2"/>
+<path transform="rotate(0 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#64efc0"/><path transform="rotate(45 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#64efc0"/><path transform="rotate(90 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#64efc0"/><path transform="rotate(135 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#64efc0"/><path transform="rotate(180 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#64efc0"/><path transform="rotate(225 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#64efc0"/><path transform="rotate(270 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#64efc0"/><path transform="rotate(315 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#64efc0"/>
+<g stroke="#64efc0" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M64 22 105 64 64 106 23 64Z M44 43 85 85 M44 85 85 43 M32 54 74 96 M54 32 96 74 M32 74 74 32 M54 96 96 54"/></g>
+</svg>

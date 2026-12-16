@@ -323,6 +323,43 @@ func _render(f:Dictionary,t:float):
 					prev=q
 			_glow(p,c,.51)
 
+func _trap_status(e:Dictionary,now:float):
+	var p:Vector3=e.node.position+_forward*.34
+	var dots:Dictionary=e.get("dots",{})
+	if e.get("bind_t",0.)>0:
+		# Two crossing sets of threads wrap the body. Follow the enemy's lane.
+		var thread:=Color("69ffc6",.86)
+		for i in 5:
+			var a:=(i-2)*.146
+			var x:=sqrt(.168-a*a)
+			for dir in [-1.,1.]:
+				var center:Vector3=p+(_right+_up*dir)*a
+				var span:Vector3=(_right-_up*dir)*x
+				_line(center-span,center+span,.034,.034,thread)
+		for i in 12:
+			var a:=TAU*i/12.
+			var b:=a+TAU/12.
+			_line(p+(_right*cos(a)+_up*sin(a))*.58,p+(_right*cos(b)+_up*sin(b))*.58,.055,.055,thread)
+	if dots.has("fire"):
+		for i in 6:
+			var a:=i*2.4+now*.9
+			var base:=p+Vector3(cos(a)*.34,-.292,sin(a)*.32)
+			var wick:=base+Vector3(sin(i+now*14.)*.116,.39+.34*absf(cos(now*8.+i)),.008)
+			_line(base,wick,.182,.012,Color("ff4a0b",.93))
+			_glow(base+Vector3.UP*.111,Color("ff971c",.78),.234)
+			_glow(wick+Vector3.UP*fmod(now+i*.52,.37),Color("ffb22f",.91),.059)
+	if dots.has("quake"):
+		var pulse:=fmod(now*3.45,1.)
+		_circle(e.node.position-Vector3.UP*.405,Color("ff9b32",1.-pulse),.314+.638*pulse,.091,0,TAU,16)
+	if e.get("mark_t",0.)>0:
+		var sign_center:=p+_up*.16
+		var red:=Color("ff1757",.92)
+		for i in 4:
+			var a:=TAU*i/4.+.12*sin(now*3.)
+			var b:=a+PI*.5
+			_line(sign_center+(_right*cos(a)+_up*sin(a))*.5,sign_center+(_right*cos(b)+_up*sin(b))*.5,.072,.043,red)
+		_star(sign_center,red,.186,now)
+
 func _ambient():
 	var now:float=main.effect_time
 	for g in main.placed_gems:
@@ -337,13 +374,15 @@ func _ambient():
 			_star(spark,Color(col.lightened(.3),.4+.4*sin(phase)),.097,phase*.4)
 	for e in main.enemies:
 		if not e.has("node") or not e.get("revealed",false):continue
+		if _budget<32:break
+		if not main.traps.cells.is_empty() and not e.fly:_trap_status(e,now)
 		if e.freeze_t>0:
 			var p:Vector3=e.node.position-Vector3.UP*(.49 if not e.fly else .04)
 			for i in 5:
 				var v:=Vector3(cos(i*TAU/5.),0,sin(i*TAU/5.))
 				_line(p+v*.279,p+v*.51+Vector3.UP*(.37+.294*absf(sin(i*4.))),.148,.009,Color("57cfff",.91))
 			_circle(p,Color("8ce7ff",.68),.43,.071,0.,TAU,14)
-		elif e.poison_t>0:
+		elif e.poison_t>0 or e.get("dots",{}).has("venom"):
 			for i in 3:
 				var phase:=fmod(now*1.47+i*.34,1.)
 				var p:Vector3=e.node.position+Vector3(sin(i*2.18)*.387,phase-.14,cos(i*2.18)*.332)

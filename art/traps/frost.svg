@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 128 128">
+<circle cx="64" cy="64" r="62" fill="#13181c" stroke="#8d603a" stroke-width="4"/>
+<circle cx="64" cy="64" r="56" fill="none" stroke="#f7ca83" stroke-width="2"/>
+<circle cx="64" cy="64" r="47" fill="#79deff" fill-opacity=".12" stroke="#79deff" stroke-width="2"/>
+<path transform="rotate(0 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#79deff"/><path transform="rotate(45 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#79deff"/><path transform="rotate(90 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#79deff"/><path transform="rotate(135 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#79deff"/><path transform="rotate(180 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#79deff"/><path transform="rotate(225 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#79deff"/><path transform="rotate(270 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#79deff"/><path transform="rotate(315 64 64)" d="M60 9 64 4 68 9 64 17Z" fill="#79deff"/>
+<g stroke="#79deff" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"><g id="ice"><path d="M64 22V106 M51 32 64 45 77 32 M51 96 64 83 77 96"/></g><path d="M28 43 100 85 M100 43 28 85 M28 58 46 54 42 37 M28 70 46 74 42 91 M100 58 82 54 86 37 M100 70 82 74 86 91"/></g>
+</svg>

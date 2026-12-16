@@ -29,6 +29,10 @@ var ids=[]
 var altar_index=0
 var target_i=0
 var core_i=0
+var inspected=null
+var swap_cell=Vector2i(-1,-1)
+var trap_id="net"
+var ingredients=[0,0]
 var cached_wave=-1
 var groups=[]
 var advice=""
@@ -250,8 +254,8 @@ func panel_title(x,y,title,suffix):
 func draft_panel():
 	var keep=main.phase=="select"
 	var list=main.placed_this_wave if keep else main.draft
-	panel_title(1244,116,"选择留塔" if keep else "本轮宝石","留 1 / 5" if keep else "已放  %d / 5"%main.placed_this_wave.size())
-	for i in 5:
+	panel_title(1244,116,"选择留塔" if keep else "本轮宝石","留 1 / %d"%list.size() if keep else "已放  %d / 5"%main.placed_this_wave.size())
+	for i in (list.size() if keep else 5):
 		var y=149+i*69
 		var used=i>=list.size()
 		var g=main.placed_this_wave[i-list.size()] if used else list[i]
@@ -270,6 +274,7 @@ func draft_panel():
 			rhomb(1549,y+30,8,CYAN)
 			rhomb(1549,y+30,4,NAVY)
 		right(1523,y+30,"已放置" if used else "Lv.%d"%g.lv,16,FAINT if used else GOLD,bold)
+		if (used or keep) and hover:inspected=g
 		if used:
 			add_area(rect,func():main.focus_cell(g.cell),main.gem_tip(g))
 		elif keep:
@@ -279,7 +284,9 @@ func draft_panel():
 		if (used or keep) and hover:circle_cell(g.cell,.57,CYAN)
 	if keep:
 		var merge=main.merge_partner(main.chosen_keep)
-		btn(1244,506,93,47,"撤回",main.undo,0,16)
+		if main.traps.spent_new:
+			center(1409,454,"已铺设陷阱，从剩余宝石中留一座",16,CYAN,body)
+		btn(1244,506,93,47,"撤回",main.undo if not main.traps.spent_new else Callable(),0,16)
 		if merge:
 			btn(1345,506,112,47,"合并留塔",main.merge_pick,2,16,"选中的新塔与相邻同色材料合并\n消耗材料并占用本轮留塔名额")
 			btn(1465,506,109,47,"仅留此塔",func():main.confirm_keep(main.chosen_keep),1,16)
@@ -309,7 +316,15 @@ func tower_panel(g):
 	center(1408,357,main.stats(g),18,TEXT,body)
 	center(1408,398,main.table(g).desc,16,CYAN,body)
 	if main.wave_active:center(1408,458,"本波伤害   %d"%g.get("dealt",0),18,GOLD)
-	elif not main.placed_this_wave.has(g):center(1408,458,"可与石块换位，或点相邻塔合并",16,FAINT,body)
+	elif g.has("cid"):
+		center(1408,451,"点击任意石块或合成塔，右键取消" if main.swap_mode else "可与任意石块或另一座合成塔换位",16,FAINT,body)
+		if main.swap_mode:
+			btn(1244,506,330,47,"取消换位",main.deselect)
+		else:
+			btn(1244,506,194,47,"换位   100 金" if main.gold>=100 else "换位需 100 金",main.arm_swap if main.gold>=100 else Callable(),1,18)
+			btn(1447,506,127,47,"取消",main.deselect)
+		return
+	elif not main.placed_this_wave.has(g):center(1408,458,"可免费与石块换位，或点相邻塔合并",16,FAINT,body)
 	if not g.has("cid") and g.lv<5 and not main.wave_active and not main.placed_this_wave.has(g):
 		btn(1244,506,194,47,"精炼   %d 金"%main.price(g),main.polish if main.gold>=main.price(g) else Callable(),1)
 		btn(1447,506,127,47,"取消",main.deselect)
@@ -326,6 +341,7 @@ func battle_panel():
 		var ranked=main.placed_gems.duplicate()
 		ranked.sort_custom(func(a,b):return a.get("dealt",0)>b.get("dealt",0))
 		txt(1246,333,"本波输出",17,GOLD,bold)
+		if not main.traps.cells.is_empty():right(1574,333,"陷阱 %d 次  /  %d 伤害"%[main.traps.activations,roundi(main.traps.dealt)],15,CYAN)
 		for i in mini(3,ranked.size()):
 			var g=ranked[i]
 			var y=372+i*47
@@ -347,7 +363,8 @@ func sidebar():
 		rhomb(1221,y,7,BRASS)
 		rhomb(1221,y,4,GOLD)
 	line(1224,77,1224,900,LINE)
-	if main.selected_gem!=null:tower_panel(main.selected_gem)
+	if not main.traps.pending.is_empty():placement_panel()
+	elif main.selected_gem!=null:tower_panel(main.selected_gem)
 	elif main.phase in ["place","select"]:draft_panel()
 	else:battle_panel()
 	filigree(1409,575,336)
@@ -370,10 +387,14 @@ func sidebar():
 		if single:right(1557,679,"生命 %d"%roundi(et.hp*main.hp_factor(front())),16,FAINT)
 		add_area(Rect2(x,638,w,81),func():page=6;species=main.waves_data.enemies.keys().find(g.type);modal="book",main.enemy_tip({"type":g.type,"hp":et.hp*main.hp_factor(front()),"maxhp":et.hp*main.hp_factor(front())}))
 	wrapped(1245,748,advice,328,16,TEXT)
+	if not main.traps.pending.is_empty():
+		btn(1244,811,330,62,"返回陷阱工坊    G",open_traps)
+		return
 	var count=0
 	if main.phase in ["place","select","ready"] and not main.combo_used_this_wave:
+		var inventory=main.stock(false)
 		for rec in main.combo_recipes:
-			if main.recipe_missing(rec)==0:count+=1
+			if main.needs(rec,inventory).n==0:count+=1
 	var label="合成祭坛    F" if count==0 else "合成祭坛    ·    %d 项就绪"%count
 	if main.combo_used_this_wave:label="本波已合成"
 	if main.wave_active:btn(1244,811,330,62,"查看配方图鉴",func():modal="book",1,20)
@@ -398,6 +419,7 @@ func world():
 		for i in count:
 			var progress=fmod(i*6+t*2.17,path.size()-1.0)
 			var j=int(progress)
+			if main.traps.cells.has(path[j]):continue
 			var a=screen(path[j])
 			var b=screen(path[j+1])
 			var p=a.lerp(b,progress-j)
@@ -443,7 +465,7 @@ func world():
 			var y=p.y-900/main.cam_d*1.14-4*sin(t*3)
 			var col=CYAN if main.chosen_keep==q else GOLD
 			poly([Vector2(p.x-6,y-7),Vector2(p.x+6,y-7),Vector2(p.x,y)],col)
-	if not on_board(pointer) or covered() or main.hover_cell.x<0:return
+	if not on_board(pointer) or covered() or main.hover_cell.x<0 or main.swap_mode or not main.traps.pending.is_empty():return
 	var c=main.hover_cell
 	var under=main.gem_at(c)
 	if under!=null and g==null:circle_cell(c,main.radius(under),main.gem_color(under).lightened(.3))
@@ -464,6 +486,8 @@ func footer():
 	line(0,821,1220,821,LINE)
 	var title={"place":"布阵","select":"留塔","wave":"防守","ready":"备战","altar":"祭坛"}[main.phase]
 	if main.hammer_mode:title="拆除"
+	if main.swap_mode:title="换位"
+	if not main.traps.pending.is_empty():title="铺设"
 	box(23,838,89,40,Color("223e38"),Color("497363"))
 	center(67,857,title,21,CYAN,head)
 	var t="左键放置宝石，放满 5 颗后保留 1 颗"
@@ -476,7 +500,17 @@ func footer():
 		info=main.msg
 		toast_t=main.effect_time+3.25
 	if main.effect_time<toast_t and info!="":t=info
-	txt(130,842,t,17,TEXT,bold)
+	if not main.traps.pending.is_empty() and main.effect_time>=toast_t:t="点击高亮石路铺设，右键取消"
+	txt(130,842,t,15 if t.length()>24 else 17,TEXT,bold)
+	if main.wave_active:
+		btn(551,834,124,49,"配方  "+("开" if main.show_recipes else "关"),func():main.show_recipes=not main.show_recipes,0,17,"悬停宝石时显示相关配方   V")
+	else:
+		var inv=main.stock(false)
+		var n=0
+		if not main.traps.used:
+			for r in main.traps.recipes.values():
+				if main.needs(r,inv).n==0:n+=1
+		btn(551,834,124,49,"陷阱  G"+(" · %d"%n if n else ""),open_traps,2 if n>0 or not main.traps.pending.is_empty() else 0,17,"陷阱工坊   G\n不限等级，优先使用本轮宝石")
 	txt(130,874,"路径 %d 格    ·    Tab 换石    ·    滚轮缩放    ·    中键拖动"%(main.map_path().size()-1),15,FAINT)
 	var options=[
 		["aim","居中",func():main.cam_d=28.;main._apply_cam(),"回到全图视角   C"],
@@ -489,9 +523,10 @@ func footer():
 		var active=(i==2 and main.hammer_mode) or (i==1 and main.route_visible)
 		btn(x,834,119,49,"    "+o[1],o[2],2 if active else 0,17,o[3])
 		glyph(x+25,859,o[0],GOLD if o[2].is_valid() else FAINT)
-	if pin!="":
+	if pin!="" and main.traps.pending.is_empty():
 		var rec=main.combo_by_id[pin]
-		var tracking="追踪  "+rec.name+"     "+mat_text(rec)+"     缺 "+str(main.recipe_missing(rec))
+		var need=main.needs(rec,main.stock(true))
+		var tracking="追踪  "+rec.name+"     "+("缺  "+need.text if need.n else "材料已齐")
 		var w=body.get_string_size(tracking,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+62
 		box(120,118,w,44,NAVY,BRASS)
 		txt(138,139,tracking,17,GOLD)
@@ -543,24 +578,23 @@ func book():
 		return
 	right(1350,91,"数字为材料等级   ·   点击追踪   ·   悬停查看缺少的材料",16,FAINT)
 	var row=0
+	var book_stock=main.stock(true)
 	for rec in main.combo_recipes:
 		if rec.tier!=names[page]:continue
 		var x=175+(row%2)*630
 		var y=218+floor(row/2.)*121
-		var miss=main.recipe_missing(rec)
-		var locked=rec.get("secret",false) and not main.unlocked_secrets.has(rec.id) and miss>0
+		var miss=main.needs(rec,book_stock).n
 		var r=Rect2(x,y,618,110)
 		var focused=pin==rec.id
 		box(x,y,618,110,Color("2b423e") if r.has_point(pointer) else BG,GOLD if focused else (CYAN if miss==0 else LINE))
 		icon(rec.id,x+58,y+55,96)
 		txt(x+121,y+21,rec.name,20,GOLD,bold)
 		right(x+597,y+21,("追踪中   " if focused else "")+("已齐全" if miss==0 else "缺 %d 件"%miss),16,CYAN if not miss else FAINT,bold)
-		txt(x+121,y+53,mat_text(rec) if not locked else "隐藏配方   ·   集齐后揭示",16,TEXT)
+		txt(x+121,y+53,mat_text(rec),16,TEXT)
 		txt(x+121,y+84,rec.desc,16,FAINT)
 		add_area(r,func():
-			if not locked:
-				pin=rec.id if pin!=rec.id else ""
-				modal="", get_recipe_tooltip(rec,locked))
+			pin=rec.id if pin!=rec.id else ""
+			modal="", get_recipe_tooltip(rec))
 		row+=1
 func basics():
 	var types=main.gems_data.keys()
@@ -617,12 +651,11 @@ func forecast():
 	btn(1010,707,385,52,"回到当前波次",func():watch=front())
 func panel_text(x,y,t):
 	txt(x,y,t,23,GOLD,head)
-func get_recipe_tooltip(rec,locked):
-	if locked:return "收集高阶宝石或战士探索秘方"
+func get_recipe_tooltip(rec):
 	var g={"cid":rec.id,"lv":1}
 	var t=main.stats(g)
 	if rec.has("special_requires"):return t+"\n"+mat_text(rec)
-	var available=main.placed_gems.filter(func(a):return main.eligible(a))
+	var available=main.placed_gems.duplicate()
 	for req in rec.requires:
 		var k=req[0]
 		var found=null
@@ -676,14 +709,15 @@ func help():
 	var items=[
 		["01   布阵","左键放 5 颗，选中其中 1 颗后再点一次确认。其余变成挡路石块。","Tab 切换宝石，Z 撤回，Q 沿路自动补齐。新手可优先留靠近 2、4、5 号路标的塔。"],
 		["02   迷宫","地面怪从 S 经 1 到 5 号路标再到 M。可迫使它们绕路，不能封死通道。","飞行怪直穿横向中线。用紫水晶对空，月光石揭露隐身，翡翠增幅相邻物理塔。"],
-		["03   合并","准备时先点旧塔，再点石块换位或点相邻同色同级塔合并。消耗位置变石块。","四向相邻两颗升 1 级，四颗连通升 2 级，上限 5。战士吃相邻同色 3 级以上普通塔晋升。"],
+		["03   合并与换位","普通塔换石块免费。合成塔可花 100 金与任意石块或合成塔交换。点相邻同色同级塔合并。","四向相邻两颗升 1 级，四颗连通升 2 级，上限 5。战士吃相邻同色 3 级以上普通塔晋升。"],
 		["04   祭坛","F 打开祭坛，每波限一次，无需相邻。放满后可直接用本轮新宝石，成品占留塔名额。","B 查看配方，点击追踪。旧塔能花金币精炼。第 60 波必须击杀深渊领主。"],
-		["05   操作","右键取消，H 拆石，T 显示线路，滚轮缩放，中键或 WASD 平移，C 居中。","数字 1–4 调速，空格确认或暂停，F11 全屏，R 重新开始。每波结束自动保存。"]]
+		["05   陷阱","G 打开工坊，消耗两颗原石合成，每波一次。点击石路铺设，原位变石块，仍可留塔。","陷阱只触发地面怪。准备阶段点陷阱可移动。路标不能铺设。V 开关配方提示。"],
+		["06   操作","右键取消，H 拆石，T 显示线路，滚轮缩放，中键或 WASD 平移，C 居中。","数字 1–4 调速，空格确认或暂停，F11 全屏，R 重新开始。每波结束自动保存。"]]
 	for i in items.size():
-		var y=194+i*112
+		var y=186+i*90
 		txt(318,y,items[i][0],20,CYAN,bold)
-		txt(318,y+35,items[i][1],18,TEXT)
-		txt(318,y+65,items[i][2],17,FAINT)
+		txt(318,y+29,items[i][1],17,TEXT)
+		txt(318,y+55,items[i][2],16,FAINT)
 	btn(659,738,282,54,"返回游戏",close,1,19)
 func reset_all():
 	main.clear_save()
@@ -693,6 +727,8 @@ func dialogs():
 	card_tip=""
 	rectangle(0,0,1600,900,Color(.006,.02,.044,.77))
 	if modal=="altar":altar()
+	elif modal=="traps":workshop()
+	elif modal=="swap":swap_dialog()
 	elif modal=="book":book()
 	elif modal=="help":help()
 	elif main.game_over:
@@ -730,11 +766,14 @@ func draw():
 	pointer=paint.get_viewport().get_mouse_position()
 	hits.clear()
 	card_tip=""
+	inspected=null
 	refresh_wave()
 	world()
+	trap_overlay()
 	header()
 	footer()
 	sidebar()
+	recipe_sheet()
 	if covered():dialogs()
 	if forced_tip!="":pointer=forced_pos;card_tip=forced_tip
 	tooltip()
@@ -750,3 +789,252 @@ func show_tip(value,pos):
 	forced_tip=value
 	forced_pos=pos
 	paint.queue_redraw()
+
+
+# Non-modal recipe sheet. It changes sides before the cursor can cover a cell.
+func recipe_focus():
+	if inspected!=null:return inspected
+	if on_board(pointer):
+		var under=main.gem_at(main.hover_cell)
+		if under!=null:return under
+	if main.selected_gem!=null:return main.selected_gem
+	if main.chosen_keep!=null:return main.chosen_keep
+	if not main.placed_this_wave.is_empty():return main.placed_this_wave.back()
+	return null
+
+func recipe_rows(g):
+	var inventory=main.stock(true)
+	var available=main.stock(false)
+	var towers=[]
+	var floors=[]
+	for rec in main.combo_recipes+main.traps.recipes.values():
+		if not main.uses_gem(rec,g):continue
+		var want=main.needs(rec,inventory)
+		var trap=rec.has("pair")
+		var used=main.traps.used if trap else main.combo_used_this_wave
+		var ready=want.n==0 and not main.wave_active and not used and main.needs(rec,available).n==0
+		var label="缺  "+want.text
+		if want.n==0:
+			if main.wave_active:label="下波可用"
+			elif used:label="本波已用"
+			elif not ready:label="已齐，待放满"
+			else:label="可铺设   G" if trap else "可合成   F"
+		var dest=floors if trap else towers
+		dest.append({"rec":rec,"n":want.n,"label":label,"ready":ready})
+	for group in [towers,floors]:group.sort_custom(func(a,b):return a.n<b.n)
+	return [towers,floors]
+
+func recipe_sheet():
+	if covered() or not main.show_recipes or main.hammer_mode or main.swap_mode or not main.traps.pending.is_empty():return
+	var g=recipe_focus()
+	if g==null:return
+	var lists=recipe_rows(g)
+	var count=lists[0].size()+lists[1].size()
+	var sections=int(not lists[0].is_empty())+int(not lists[1].is_empty())
+	var top=102 if pin=="" else 174
+	var stride=mini(57,floori((802.-top-70.-sections*33)/maxi(1,count)))
+	var height=73+stride*count+sections*33 if count else 111
+	var w=362
+	var x=21 if screen(g.cell).x>608 else 1199-w
+	if Rect2(x-8,top-8,w+16,height+16).has_point(pointer):x=1199-w if x==21 else 21
+	box(x+3,top+5,w,height,Color("080c0c33"))
+	box(x,top,w,height,Color("101918ce"),BRASS,4)
+	line(x+4,top+3,x+w-4,top+3,Color("dab27085"))
+	wash(x+1,top+1,w-2,62,Color(main.gem_color(g),.21),Color.TRANSPARENT)
+	glow(x+35,top+31,39,Color(main.gem_color(g),.32))
+	icon(g.get("cid",g.get("type","")),x+34,top+32,55)
+	txt(x+67,top+23,main.gem_name(g)+"   Lv.%d"%g.lv,20,GOLD,bold)
+	txt(x+67,top+47,"相关配方   %d 项"%count,15,FAINT)
+	right(x+w-16,top+34,"V  隐藏",15,FAINT)
+	var y=top+64
+	if not count:txt(x+18,y+17,"此塔已是最终形态",17,CYAN)
+	for i in 2:
+		if lists[i].is_empty():continue
+		rectangle(x+1,y,w-2,31,Color("71614946"))
+		rhomb(x+19,y+16,4,GOLD)
+		txt(x+32,y+15,"合成塔    F" if not i else "陷阱    G",16,GOLD,bold)
+		right(x+w-16,y+15,"需指定等级" if not i else "材料不限等级",14,FAINT)
+		y+=33
+		for row in lists[i]:
+			var rec=row.rec
+			var cy=y+stride*.5
+			if row.ready:
+				rectangle(x+1,y,w-2,stride-1,Color("3a966c42"))
+				rectangle(x+1,y,3,stride-1,CYAN)
+			if i:sigil(rec,x+32,cy,mini(36,stride-4))
+			else:icon(rec.id,x+32,cy,mini(52,stride))
+			var v=minf(11,stride*.214)
+			txt(x+62,cy-v,rec.name,17,TEXT,bold)
+			if i:right(x+w-16,cy-v,rec.tag,15,rec.tint)
+			txt(x+62,cy+v,row.label,15 if row.label.length()<18 else 14,CYAN if row.ready else (Color("ffb28c") if row.n else GOLD))
+			line(x+13,y+stride-1,x+w-13,y+stride-1,Color("eed5a51f"))
+			y+=stride
+
+func sigil(rec,x,y,size):
+	paint.draw_texture_rect(rec.icon,Rect2(x-size*.5,y-size*.5,size,size),false)
+
+func open_traps():
+	if not main.traps.can_plan():return
+	if not main.traps.pending.is_empty():main.traps.cancel()
+	var focus=recipe_focus()
+	var best=-99
+	var inv=main.stock(true)
+	for r in main.traps.recipes.values():
+		var score=4*int(focus!=null and main.uses_gem(r,focus))-main.needs(r,inv).n*6
+		if score>best:
+			best=score
+			pick_trap(r.id)
+	modal="traps"
+
+func pick_trap(id):
+	trap_id=id
+	ingredients=[0,0]
+
+func workshop():
+	modal_frame(1260,746,"陷阱工坊")
+	var field=main.traps
+	var inv=main.stock(true)
+	var legal=main.stock(false)
+	right(1320,118,"已铺设 %d 处    ·    "%field.cells.size()+("本波已合成" if field.used else "每波可合成 1 处"),17,FAINT)
+	txt(211,196,"选择陷阱",20,GOLD,bold)
+	right(902,196,"两色原石，不限等级",16,FAINT)
+	var i=0
+	for r in field.recipes.values():
+		var x=210+i%2*352
+		var y=225+floori(i/2.)*126
+		var rect=Rect2(x,y,340,114)
+		var missing=main.needs(r,inv)
+		var selected=trap_id==r.id
+		var good=missing.n==0
+		box(x,y,340,114,Color("253e38") if selected else (Color("333b39") if rect.has_point(pointer) else BG),r.tint if selected else LINE,4,2 if selected else 1)
+		glow(x+49,y+55,50,Color(r.tint,.27))
+		sigil(r,x+49,y+55,70)
+		txt(x+100,y+24,r.name,21,TEXT,bold)
+		right(x+321,y+24,r.tag,16,r.tint,bold)
+		for j in 2:
+			var key=r.pair[j]
+			icon(key,x+112+j*110,y+59,34)
+			txt(x+133+j*110,y+59,main.gems_data[key].name,16,CYAN if inv.counts.has(key) else FAINT)
+		var status="缺  "+missing.text
+		if good:status="材料齐全" if main.needs(r,legal).n==0 else "已齐，待放满 5 颗"
+		txt(x+100,y+92,status,15,CYAN if good else Color("e6a78f"))
+		add_area(rect,func():pick_trap(r.id))
+		i+=1
+	var rec=field.recipes[trap_id]
+	box(931,178,460,541,Color("11191a"),LINE)
+	wash(932,179,458,157,Color(rec.tint,.125),Color.TRANSPARENT)
+	glow(1008,254,79,Color(rec.tint,.26))
+	sigil(rec,1008,254,104)
+	txt(1082,231,rec.name,29,GOLD,head)
+	txt(1083,277,"半径 %.1f 格   ·   冷却 %.1f 秒"%[rec.radius,rec.cd],17,FAINT)
+	var pair=[]
+	for j in 2:
+		var key=rec.pair[j]
+		var pool=field.options(key)
+		var y=406+j*71
+		box(956,y,410,62,BG,LINE)
+		icon(key,989,y+30,55)
+		if pool.is_empty():
+			txt(1024,y+30,"缺少"+main.gems_data[key].name,18,HOT)
+			continue
+		var g=pool[ingredients[j]]
+		pair.append(g)
+		var fresh=g in main.placed_this_wave
+		txt(1024,y+18,"%s   Lv.%d"%[main.gem_name(g),g.lv],17,TEXT,bold)
+		txt(1024,y+43,("本轮宝石" if fresh else "消耗旧塔")+"   (%d, %d)"%[g.cell.x+1,g.cell.y+1],15,CYAN if fresh else HOT)
+		if pool.size()>1:btn(1238,y+11,112,40,"切换 %d/%d"%[ingredients[j]+1,pool.size()],func():ingredients[j]=(ingredients[j]+1)%pool.size(),0,15)
+	var ready=field.usable(trap_id,pair)
+	var factor=field.power(pair) if pair.size()==2 else 1.
+	wrapped(956,328,field.describe(rec,factor),406,18,rec.tint)
+	txt(956,384,"将消耗的材料",17,GOLD,bold)
+	var common="点击石路后才消耗材料，原位变为石块"
+	var warning=common
+	if main.chosen_keep in pair:warning="包含已选的留塔，请切换材料或重新选塔"
+	elif pair.any(func(g):return g not in main.placed_this_wave):warning="含旧塔，铺设后将失去对应的防御塔"
+	txt(960,570,warning,16,HOT if warning!=common else FAINT)
+	txt(960,599,"只触发地面怪，不挡路，跨波保留",16,FAINT)
+	var label="选择铺设位置" if ready else ("本波已合成陷阱" if field.used else ("放满 5 颗后可铺设" if pair.size()==2 else "缺少材料"))
+	var start=func():field.begin(trap_id,pair)
+	btn(958,636,406,57,label,start if ready else Callable(),1 if ready else 0,20)
+	center(800,773,"陷阱与祭坛次数独立。准备阶段点击已铺设的陷阱，可免费移到其他石路。",17,FAINT,body)
+
+func confirm_swap(cell):
+	if not main.valid_swap(main.selected_gem,cell):return
+	if main.gold<main.SWAP_COST:
+		main.msg="金币不足，换位需要 100 金"
+		return
+	swap_cell=cell
+	modal="swap"
+
+func swap_dialog():
+	modal_frame(706,374,"确认换位")
+	var a=main.selected_gem
+	var b=main.gem_at(swap_cell)
+	icon(a.cid,644,427,121)
+	center(644,511,main.gem_name(a),20,TEXT)
+	if b!=null:icon(b.cid,956,427,121)
+	else:
+		rhomb(956,427,40,Color("737267"))
+		rhomb(956,427,28,Color("454941"))
+	center(956,511,main.gem_name(b) if b!=null else "石块",20,TEXT)
+	glyph(800,426,"route",GOLD)
+	center(800,467,"%d 金 → %d 金"%[main.gold,main.gold-main.SWAP_COST],16,GOLD)
+	btn(503,554,274,53,"取消",close)
+	btn(819,554,274,53,"确认换位   100 金",func():
+		modal=""
+		main.swap_combo(a,swap_cell),1,19)
+
+func placement_panel():
+	var field=main.traps
+	var rec=field.recipes[field.pending.id]
+	panel_title(1244,116,"移动陷阱" if field.pending.has("from") else "铺设陷阱","右键取消")
+	glow(1409,228,122,Color(rec.tint,.2))
+	sigil(rec,1409,228,137)
+	center(1409,337,rec.name,28,GOLD,head)
+	var power=field.cells[field.pending.from].factor if field.pending.has("from") else field.power(field.pending.pair)
+	wrapped(1244,385,field.describe(rec,power),330,17,rec.tint)
+	center(1409,466,"点击高亮石路，避开路标",18,TEXT)
+	btn(1244,506,330,47,"取消铺设",field.cancel)
+
+func trap_overlay():
+	var field=main.traps
+	var s=900./main.cam_d
+	if not field.pending.is_empty():
+		var rec=field.recipes[field.pending.id]
+		for cell in main._path_cells:
+			if not field.can_place(cell):continue
+			var q=screen(cell)
+			if q.x< -s or q.x>1220+s or q.y<77-s or q.y>817+s:continue
+			paint.draw_rect(Rect2(q-Vector2(.46,.3)*s,Vector2(.92,.60)*s),Color(rec.tint,.38))
+			rhomb(q.x,q.y,clampf(.082*s,2,5),Color.WHITE)
+		if field.can_place(main.hover_cell) and on_board(pointer):
+			circle_cell(main.hover_cell,rec.radius,rec.tint)
+			var p=screen(main.hover_cell)
+			sigil(rec,p.x,p.y,maxf(26,s*.84))
+	if main.swap_mode:
+		var targets=main.blocks.keys()
+		for g in main.placed_gems:
+			if g.has("cid") and g!=main.selected_gem:targets.append(g.cell)
+		for target in targets:
+			var pt=screen(target)
+			rhomb(pt.x,pt.y-.61*s,5,GOLD)
+	for t in field.cells.values():
+		var pos=screen(t.cell)
+		if pos.x< -s or pos.x>1220+s or pos.y<77-s or pos.y>817+s:continue
+		var rec=field.recipes[t.id]
+		if not t.online:
+			paint.draw_circle(pos,clampf(s*.39,10,21),Color("47161c"),true,-1,true)
+			center(pos.x,pos.y-1,"!",19,HOT)
+		elif main.wave_active and t.cd>0:
+			var fraction=1.-t.cd/rec.cd
+			if fraction>.005:
+				var arc=PackedVector2Array()
+				for i in 25:
+					var angle=TAU*fraction*i/24.-PI*.5
+					arc.append(pos+Vector2(cos(angle),sin(angle)*.669)*s*.469)
+				paint.draw_polyline(arc,rec.tint,1.8,true)
+		if not covered() and on_board(pointer) and main.hover_cell==t.cell and field.pending.is_empty() and not main.swap_mode:
+			circle_cell(t.cell,rec.radius,rec.tint)
+			var detail="点击免费移动" if not main.wave_active else "本波伤害 %d    冷却 %.1f 秒"%[roundi(t.dealt),t.cd]
+			if not t.online:detail="路线已改变，准备阶段可免费移动"
+			card_tip=rec.name+"   ·   "+rec.tag+"\n"+field.describe(rec,t.factor)+"\n"+detail

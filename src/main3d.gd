@@ -22,6 +22,10 @@ var quick := false
 var effect_time := 0.0
 var chosen_keep: Variant
 const HAMMER_COST := 15
+const SWAP_COST := 100
+var swap_mode:=false
+var traps
+var show_recipes:=true
 const WARRIOR_RACE := {"warrior_b": "sapphire", "warrior_r": "ruby", "warrior_y": "topaz", "warrior_e": "emerald", "warrior_d": "moonstone", "warrior_p": "amethyst"}
 
 # ---------- 数据 ----------
@@ -101,6 +105,7 @@ func _ready() -> void:
 		combo_by_id[String(rec["id"])] = rec
 	grid.setup(map_data)
 	rng.randomize()
+	traps=preload("res://src/traps.gd").new(self)
 	visuals = GemVisuals.new(self)
 	_build_scene()
 	for key in ["place","coin","fusion","start","lose","clear","hit","tap"]:
@@ -124,6 +129,7 @@ func checkpoint():
 	var d = {"version":1,"wave":wave,"gold":gold,"mine":mine_hp,"towers":[],"blocks":[],"draft":draft,"rng":str(rng.state),"kills":stat_kills,"losses":losses,"secrets":unlocked_secrets,"speed":game_speed}
 	for g in placed_gems:
 		d.towers.append([g.cell.x,g.cell.y,g.get("cid",g.get("type","")),g.lv,g.get("cd",0),g.get("skill_cd",0)])
+	d.traps=traps.save_rows()
 	for c in blocks:d.blocks.append([c.x,c.y])
 	var f=FileAccess.open(SAVE+".tmp",FileAccess.WRITE)
 	if f:
@@ -157,6 +163,7 @@ func restore():
 		placed_gems.append(g)
 		grid.set_block(g.cell,true)
 		_add_gem_visual(g)
+	traps.restore(d.get("traps",[]))
 	_refresh_ground_colors()
 	msg="已恢复第 %d 波开局" % (wave+1)
 
@@ -167,6 +174,7 @@ func restart() -> void:
 	chosen_keep=null
 	hud.modal=""
 	hud.pin=""
+	traps.clear()
 	selection_ring.visible=false
 	cam_d=28.0
 	_apply_cam()
@@ -357,6 +365,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if altar_open:on_altar_skip()
 			elif hud.modal=="resume":restore()
 			elif hud.modal!="":hud.modal=""
+			elif not traps.pending.is_empty():traps.cancel()
 			elif selected_gem!=null or hammer_mode:deselect()
 			elif not game_over:paused=not paused
 			return
@@ -364,6 +373,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if ev.keycode==KEY_R:restart()
 			return
 		if hud.modal!="" or altar_open:return
+		if not traps.pending.is_empty() and ev.keycode not in [KEY_C,KEY_T,KEY_P,KEY_G]:return
 		if ev.keycode==KEY_SPACE or ev.keycode==KEY_P:
 			if paused or wave_active or ev.keycode==KEY_P:paused=not paused
 			elif phase=="select" and chosen_keep!=null:confirm_keep(chosen_keep)
@@ -375,6 +385,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_TAB:
 				if phase=="place" and not draft.is_empty():pick_draft((draft_idx+1)%draft.size())
 			KEY_F:open_altar_manual()
+			KEY_V:show_recipes=not show_recipes
+			KEY_G:hud.open_traps()
 			KEY_H:_toggle_hammer()
 			KEY_T:_toggle_route()
 			KEY_B:hud.modal="book"
@@ -395,7 +407,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				var c:=screen_to_cell(ev.position)
 				if c.x>=0:_on_cell_clicked(c)
-			MOUSE_BUTTON_RIGHT:deselect()
+			MOUSE_BUTTON_RIGHT:
+				if not traps.pending.is_empty():traps.cancel()
+				else:deselect()
 			MOUSE_BUTTON_MIDDLE:drag_active=true
 			MOUSE_BUTTON_WHEEL_UP:_zoom_at(ev.position,-1.0)
 			MOUSE_BUTTON_WHEEL_DOWN:_zoom_at(ev.position,1.0)
@@ -404,6 +418,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		else:_pan(-ev.relative.x*cam_d/900,-ev.relative.y*cam_d/900/sin(CAM_PITCH))
 
 func deselect():
+	traps.pending.clear()
+	swap_mode=false
 	selected_gem=null
 	chosen_keep=null
 	selection_ring.visible=false
@@ -424,10 +440,22 @@ func pick_keep(g:Dictionary):
 
 func _on_cell_clicked(c:Vector2i):
 	if game_over or altar_open or paused:return
+	if not traps.pending.is_empty():
+		traps.place(c)
+		return
+	if swap_mode:
+		swap_combo(selected_gem,c)
+		return
 	if hammer_mode:
 		hammer_smash(c)
 		return
+	if traps.cells.has(c) and not wave_active:
+		traps.move_from(c)
+		return
 	var g=gem_at(c)
+	if selected_gem!=null and selected_gem.has("cid") and not wave_active and g!=selected_gem and (blocks.has(c) or (g!=null and g.has("cid"))):
+		hud.confirm_swap(c)
+		return
 	if phase=="select" and placed_this_wave.has(g):
 		if chosen_keep==g:confirm_keep(g)
 		else:pick_keep(g)
@@ -454,6 +482,9 @@ func _on_cell_clicked(c:Vector2i):
 	if phase=="place":place_draft_at(c)
 
 func undo():
+	if traps.spent_new:
+		msg="已消耗本轮宝石铺设陷阱，无法撤回"
+		return
 	if phase not in ["place","select"] or placed_this_wave.is_empty():return
 	var g=placed_this_wave.pop_back()
 	deselect()
@@ -484,12 +515,12 @@ func auto_place():
 	for c in path:
 		for dir in [Vector2i.LEFT,Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN]:
 			var q:Vector2i=c+dir
-			if grid.in_bounds(q) and not grid.is_blocked(q) and not _path_cells.has(q) and not spots.has(q):spots.append(q)
+			if grid.in_bounds(q) and not grid.is_blocked(q) and not traps.cells.has(q) and not _path_cells.has(q) and not spots.has(q):spots.append(q)
 	if spots.size()<draft.size():
 		for y in range(32):
 			for x in range(32):
 				var q=Vector2i(x,y)
-				if not grid.is_blocked(q) and not _path_cells.has(q) and not spots.has(q):spots.append(q)
+				if not grid.is_blocked(q) and not traps.cells.has(q) and not _path_cells.has(q) and not spots.has(q):spots.append(q)
 	for i in 5:
 		if draft.is_empty() or spots.is_empty():break
 		var j=int(spots.size()*(i+.5)/5.0)
@@ -529,6 +560,7 @@ func next_wave_when_ready() -> void:
 	if game_over or wave_active: return
 	if wave >= int(waves_data["total"]):
 		clear_save(); game_over = true; msg = "%d 波全部守住！" % int(waves_data["total"]); return
+	traps.new_hand()
 	roll_draft()
 	if wave>0:checkpoint()
 	msg = "放置 5 颗宝石，选 1 颗留作防御塔" if wave==0 else "上波击杀 %d 只   ·   漏怪 %d 只   ·   结算 +%d 金" % [round_kills,round_hits,10+wave*2]
@@ -566,9 +598,11 @@ func hp_factor(w:int)->float:
 	return 1.0+(w-1)*float(waves_data.hp_growth)+(w-1)*(w-1)*float(waves_data.hp_quadratic)
 
 func start_wave() -> void:
+	if not traps.pending.is_empty():return
 	if phase!="ready" or wave_active or game_over or altar_open or not draft.is_empty() or not placed_this_wave.is_empty() or wave>=int(waves_data.total):return
 	deselect()
 	wave+=1
+	traps.reset_wave()
 	round_hits=0
 	round_kills=0
 	bank=0.0
@@ -622,6 +656,7 @@ func place_draft_at(cell: Vector2i) -> void:
 	if phase != "place": return
 	if draft_idx < 0 or draft_idx >= draft.size(): return
 	if not grid.in_bounds(cell) or grid.is_blocked(cell): return
+	if traps.cells.has(cell):msg="此处有陷阱，先将它移走";return
 	if grid.waypoints.has(cell):msg="路标必须保持畅通";return
 	if not grid.placement_ok(cell):
 		msg = "不能把路完全堵死！"; return
@@ -884,31 +919,67 @@ func close_altar_and_continue() -> void:
 	else:phase=altar_from
 	altar_from=""
 
-# 配方进度：缺几颗材料（右侧面板用）
-func recipe_missing(rec: Dictionary) -> int:
+# Preview counts provisional gems too. Crafting eligibility still uses eligible().
+func uses_gem(rec:Dictionary,g:Dictionary)->bool:
+	if rec.has("pair"):return g.get("type","") in rec.pair
 	if rec.has("special_requires"):
-		var kinds={}
-		var five=rec.special_requires=="five_colors_min4"
-		for g in placed_gems:
-			if not eligible(g):continue
-			if five and not g.has("cid") and g.lv>=4:kinds[g.type]=1
-			elif not five and WARRIOR_RACE.has(g.get("cid","")) and g.lv>=5:kinds[g.cid]=1
-		if five and not placed_gems.any(func(q):return eligible(q) and not q.has("cid") and q.lv<5):return maxi(1,5-kinds.size())
-		return maxi(0,(5 if five else 3)-kinds.size())
-	var avail: Dictionary = {}
+		if rec.special_requires=="five_colors_min4":return not g.has("cid") and g.lv>=4
+		return WARRIOR_RACE.has(g.get("cid","")) and g.lv==5
+	for req in rec.requires:
+		if req[0]=="@"+g.get("cid","") or (g.get("type","")==req[0] and g.lv==req[1]):return true
+	return false
+
+func stock(include_new:bool)->Dictionary:
+	var counts={}
+	var colors={}
+	var warriors={}
+	var upgradable=false
 	for g in placed_gems:
-		var k: String
-		if not eligible(g):continue
-		if g.has("cid"): k = "@" + String(g["cid"])
-		else: k = String(g["type"]) + str(int(g["lv"]))
-		avail[k] = int(avail.get(k, 0)) + 1
-	var miss := 0
-	for req in rec["requires"]:
-		var k2 := String(req[0])
-		if not k2.begins_with("@"): k2 += str(int(req[1]))
-		if int(avail.get(k2, 0)) > 0: avail[k2] = int(avail[k2]) - 1
-		else: miss += 1
-	return miss
+		if not include_new and not eligible(g):continue
+		var id:String
+		if g.has("cid"):
+			id="@"+g.cid
+			if WARRIOR_RACE.has(g.cid) and g.lv==5:warriors[g.cid]=true
+		else:
+			id=g.type+str(int(g.lv))
+			counts[g.type]=int(counts.get(g.type,0))+1
+			if g.lv>=4:colors[g.type]=true
+			if g.lv<5:upgradable=true
+		counts[id]=int(counts.get(id,0))+1
+	return {"counts":counts,"colors":colors,"warriors":warriors,"upgradable":upgradable}
+
+func needs(rec:Dictionary,inventory:Dictionary)->Dictionary:
+	var missing={}
+	var total=0
+	if rec.has("special_requires"):
+		var colors=rec.special_requires=="five_colors_min4"
+		total=maxi(0,5-inventory.colors.size() if colors else 3-inventory.warriors.size())
+		if total>0:missing["其他颜色的 4 级以上宝石" if colors else "其他职业的 5 级战士"]=total
+		if colors and not inventory.upgradable and total==0:
+			missing["可升阶的普通塔"]=1
+			total=1
+	else:
+		var trap=rec.has("pair")
+		var taken={}
+		for req in rec.pair if trap else rec.requires:
+			var key:String=req if trap else req[0]
+			var label:String
+			if key.begins_with("@"):label=combo_by_id[key.substr(1)].name
+			else:
+				label=gems_data[key].name
+				if not trap:
+					key+=str(int(req[1]))
+					label+=" %d级"%int(req[1])
+			taken[key]=int(taken.get(key,0))+1
+			if taken[key]>int(inventory.counts.get(key,0)):
+				missing[label]=int(missing.get(label,0))+1
+				total+=1
+	var parts=[]
+	for key in missing:parts.append(key+(" ×%d"%missing[key] if missing[key]>1 else ""))
+	return {"n":total,"text":"、".join(parts)}
+
+func recipe_missing(rec:Dictionary)->int:
+	return needs(rec,stock(false)).n
 
 # ---------- 锤子与交换 ----------
 func _toggle_hammer() -> void:
@@ -939,15 +1010,59 @@ func hammer_smash(cell: Vector2i) -> void:
 	else:
 		msg = "这里没有石块"
 
-func swap_block_gem(bcell: Vector2i, g: Dictionary) -> void:
-	var old_cell: Vector2i = g["cell"]
-	g["cell"] = bcell
-	blocks[bcell].queue_free()
-	blocks.erase(bcell)
-	_make_block(old_cell)
-	g["node"].position = cell_center3(bcell)
-	selection_ring.position = cell_center3(bcell) + Vector3(0, 0.1, 0)
-	msg = "已交换位置"
+func arm_swap():
+	if selected_gem==null or not selected_gem.has("cid") or wave_active:return
+	if gold<SWAP_COST:
+		msg="换位需要 100 金"
+		return
+	swap_mode=true
+	msg="点击任意石块或另一座合成塔换位，花费 100 金"
+
+func valid_swap(g,c:Vector2i)->bool:
+	if g==null or g not in placed_gems or not g.has("cid") or g.cell==c:return false
+	if not traps.can_plan() or not traps.pending.is_empty() or g in placed_this_wave:return false
+	var other=gem_at(c)
+	return blocks.has(c) or (other!=null and other.has("cid") and other not in placed_this_wave)
+
+func swap_combo(g,c:Vector2i)->bool:
+	if not valid_swap(g,c):
+		msg="只能选择其他合成塔或石块，右键取消"
+		return false
+	if gold<SWAP_COST:
+		msg="金币不足，换位需要 100 金"
+		return false
+	var old:Vector2i=g.cell
+	var other=gem_at(c)
+	if other!=null:
+		other.cell=old
+		other.node.position=cell_center3(old)
+	else:_move_stone(c,old)
+	g.cell=c
+	g.node.position=cell_center3(c)
+	gold-=SWAP_COST
+	deselect()
+	sound("coin")
+	_refresh_ground_colors()
+	for cell in [old,c]:fx.ring(cell_center3(cell),.89,Color("ffcc74"),.47)
+	msg="合成塔已换位，花费 100 金"
+	return true
+
+func _move_stone(src:Vector2i,dst:Vector2i):
+	var rock=blocks[src]
+	blocks.erase(src)
+	blocks[dst]=rock
+	rock.position=cell_center3(dst)
+
+func swap_block_gem(bcell:Vector2i,g:Dictionary)->void:
+	if g.has("cid"):
+		swap_combo(g,bcell)
+		return
+	if not traps.can_plan() or g not in placed_gems or g in placed_this_wave or not blocks.has(bcell):return
+	_move_stone(bcell,g.cell)
+	g.cell=bcell
+	g.node.position=cell_center3(bcell)
+	selection_ring.position=cell_center3(bcell)+Vector3.UP*.1
+	msg="已交换位置"
 	_refresh_ground_colors()
 
 # ============================================================
@@ -1243,6 +1358,9 @@ func update_enemies(dt:float)->void:
 	for e in enemies:
 		if e.hp<=0:continue
 		var et:Dictionary=e.et
+		if not traps.cells.is_empty():
+			traps.tick_status(e,dt)
+			if e.hp<=0:continue
 		if e.poison_t>0:
 			var tick=minf(dt,e.poison_t)*e.poison_dps
 			e.poison_t-=dt
@@ -1250,7 +1368,7 @@ func update_enemies(dt:float)->void:
 		if e.hp<=0:continue
 		if et.has("regen"):e.hp=minf(e.maxhp,e.hp+et.regen*dt)
 		var speed=e.speed
-		if e.freeze_t>0:speed=0
+		if e.freeze_t>0 or e.get("bind_t",0.)>0:speed=0
 		elif e.slow_t>0:speed*=1.0-e.get("slow",.35)
 		e.freeze_t=maxf(0,e.freeze_t-dt)
 		e.slow_t=maxf(0,e.slow_t-dt)
@@ -1277,12 +1395,15 @@ func update_enemies(dt:float)->void:
 func sync_units():
 	for e in enemies:
 		var t=game_time*minf(e.speed*3.4,12.0)+e.x*.2
-		var walk=0.0 if e.freeze_t>0 else sin(t)
+		var walk=0.0 if e.freeze_t>0 or e.get("bind_t",0.)>0 else sin(t)
 		var angle=float(e.get("yaw",0))
 		var off=float(e.get("lane",0.0))
 		e.node.position=Vector3(e.x+cos(angle)*off,ENEMY_FLY_Y if e.fly else ENEMY_GROUND_Y,e.y-sin(angle)*off)
 		e.model.rotation.y=e.get("yaw",0)
 		e.model.position.y=(.112*walk if e.fly else -ENEMY_GROUND_Y+.058*absf(walk))
+		if e.get("dots",{}).has("quake"):
+			e.model.position.y+=.084*absf(sin(game_time*29.))
+			e.node.position.x+=.059*sin(game_time*31.)
 		for joint in e.joints:
 			if joint[2]:joint[0].rotation.z=walk*.52*joint[1]
 			else:joint[0].rotation.x=walk*.435*joint[1]
@@ -1295,7 +1416,9 @@ func sync_units():
 		e.hp_fill.scale.x=maxf(.01,pct)
 		var col=HP_GREEN if pct>.6 else (HP_YELLOW if pct>.3 else HP_RED)
 		if e.freeze_t>0:col=Color.CYAN
-		elif e.poison_t>0:col=Color("bf79ff")
+		elif e.get("bind_t",0.)>0:col=Color("64efc0")
+		elif e.get("mark_t",0.)>0:col=Color("ff76b0")
+		elif e.poison_t>0 or e.get("dots",{}).has("venom"):col=Color("bf79ff")
 		e.hp_fill.get_child(0).material_override=visuals.emissive_mat(col)
 		if e.boss:e.hp_label.text="%d%%"%ceili(pct*100)
 
@@ -1324,6 +1447,7 @@ func slow(e,amount,time):
 
 func damage(e,amount,g):
 	if e.hp<=0:return
+	if e.get("mark_t",0.)>0:amount*=1.+traps.recipes.mark.amp
 	var hit=minf(amount,e.hp)
 	e.hp-=hit
 	stat_damage+=hit
@@ -1651,6 +1775,7 @@ func _refresh_ground_colors() -> void:
 		if _path_cells.has(c):_overlaps[c]=1
 		_path_cells[c] = true
 	if not wave_active:_aura_haste=1.25 if placed_gems.any(func(g):return g.get("cid","")=="world_tree") else 1.0
+	traps.check_route()
 	_rebuild_route()
 	if not ground_mi.mesh:
 		# Replacement projects may omit the tile GLBs.
@@ -1725,6 +1850,7 @@ func simulation_tick():
 		msg="矿洞失守"
 		clear_save()
 		return
+	traps.trigger(STEP)
 	if not enemies.is_empty():
 		update_gems(STEP)
 		settle()
@@ -1748,7 +1874,14 @@ func _process(raw_dt:float)->void:
 	if mv!=Vector2.ZERO:_pan(mv.x*cam_d*dt*.78,mv.y*cam_d*dt*.78)
 	var mp=get_viewport().get_mouse_position()
 	hover_cell=screen_to_cell(mp) if hud.on_board(mp) else Vector2i(-1,-1)
-	if hover_cell.x>=0 and (phase=="place" or hammer_mode):
+	if not traps.pending.is_empty() or swap_mode:
+		preview_at=Vector2i(-5,-5)
+		if hover_cell.x>=0:
+			hover_quad.visible=true
+			hover_quad.position=cell_center3(hover_cell)+Vector3.UP*.115
+			var valid=valid_swap(selected_gem,hover_cell) if swap_mode else traps.can_place(hover_cell)
+			hover_quad.material_override=visuals.emissive_mat(Color(.22,1,.78,.6) if valid else Color(1,.33,.19,.55))
+	elif hover_cell.x>=0 and (phase=="place" or hammer_mode):
 		if preview_at!=hover_cell or grid.version!=preview_version:
 			preview_at=hover_cell
 			preview=preview_route(hover_cell)
@@ -1762,6 +1895,7 @@ func _process(raw_dt:float)->void:
 			bank-=STEP
 			simulation_tick()
 		sync_units()
+	traps.animate(dt)
 	fx.update(dt)
 	for g in placed_gems:
 		if g.get("prism"):
@@ -1771,7 +1905,7 @@ func _process(raw_dt:float)->void:
 
 func preview_route(c:Vector2i)->Dictionary:
 	var bad={"ok":false,"diff":0}
-	if grid.is_blocked(c) or grid.waypoints.has(c):return bad
+	if grid.is_blocked(c) or grid.waypoints.has(c) or traps.cells.has(c):return bad
 	var result={"ok":true,"diff":0}
 	if not _path_cells.has(c):return result
 	var prev=map_path().size()
